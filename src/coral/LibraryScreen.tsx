@@ -12,6 +12,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { apiRequest } from '../auth/api'
 import { useWorkspace } from '../workspace/WorkspaceProvider'
 import { BookCover, compact, Hero, HeroIcon, SectionHead, SheetBody } from './kit'
+import { pickReading } from './reading'
 import { BookActions, ReadingCard, useOpenBook } from './pieces'
 
 type Book = WorkspaceState['books'][number]
@@ -72,9 +73,7 @@ export function LibraryScreen() {
       if (sort === 'finished') return (reading[b.id]?.finishedAt ?? '').localeCompare(reading[a.id]?.finishedAt ?? '')
       return (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)
     })
-  const current =
-    state.books.find((book) => book.id === state.currentBookId && statusOf(book) === 'reading') ??
-    state.books.find((book) => statusOf(book) === 'reading')
+  const current = pickReading(state, reading, false)
   const menuBook = state.books.find((book) => book.id === menu)
 
   function changeSort(value: Sort) {
@@ -100,7 +99,10 @@ export function LibraryScreen() {
         )}
       </Hero>
       <SheetBody>
-        <Link className="text-link" to="/app/library/integracoes">Integrações de Leitura</Link>
+        <div className="library-tools">
+          <Link to="/app/library/gerenciar?importar=1"><Upload size={16} aria-hidden="true" />Importar EPUB</Link>
+          <Link to="/app/library/integracoes" aria-label="Integrações de Leitura">Integrações</Link>
+        </div>
         <div className="pill-tabs" role="tablist" aria-label="Situação da leitura">
           {(['reading', 'want', 'finished'] as Tab[]).map((value) => (
             <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)}>
@@ -109,16 +111,16 @@ export function LibraryScreen() {
           ))}
         </div>
 
-        {tab === 'reading' && current && !query && !collection && (
+        {tab === 'reading' && current && !query && !collection && !favoritesOnly && (
           <section aria-labelledby="library-current">
-            <SectionHead id="library-current" title="Continuar lendo" onLink={() => document.getElementById('library-books')?.scrollIntoView({ behavior: 'smooth' })} />
+            <SectionHead id="library-current" title="Continuar lendo" onLink={() => document.getElementById('library-books')?.scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })} />
             <ReadingCard book={current} entry={reading[current.id]} onMore={() => setMenu(current.id)} />
           </section>
         )}
 
         <section aria-labelledby="library-collections">
-          <SectionHead id="library-collections" title="Minhas coleções" onLink={shelves.length ? () => setFilters(true) : undefined} linkLabel="Ver todas" />
-          <div className="h-scroll">
+          <SectionHead id="library-collections" title="Minhas coleções" onLink={() => shelves.length ? setFilters(true) : setCreating(true)} linkLabel={shelves.length ? 'Ver todas' : 'Criar coleção'} />
+          {shelves.length > 0 && <div className="h-scroll">
             {shelves.map((name) => {
               const books = state.books.filter((book) => reading[book.id]?.shelf === name)
               const first = books[0]
@@ -136,7 +138,7 @@ export function LibraryScreen() {
             <button type="button" className="add-tile" onClick={() => setCreating(true)}>
               <Plus size={24} aria-hidden="true" />Nova coleção
             </button>
-          </div>
+          </div>}
           {collection && (
             <p className="filter-note">
               Mostrando a coleção <strong>{collection}</strong>.{' '}
@@ -166,7 +168,7 @@ export function LibraryScreen() {
               return (
                 <article className="lib-row" key={book.id}>
                   <a href={`#/app/reader/${book.id}`} onClick={(event) => { open(event, book); if (!event.defaultPrevented) { event.preventDefault(); navigate(`/app/reader/${book.id}`) } }} aria-label={`Abrir ${book.title}`}>
-                    <BookCover title={book.title} author={book.author} bookId={book.id} image={book.metadata?.literaryEpub ? literaryCoverUrl(book.metadata.literaryEditionId) : book.metadata?.cover} width={80} ratio={1} />
+                    <BookCover title={book.title} author={book.author} bookId={book.id} image={book.metadata?.literaryEpub ? literaryCoverUrl(book.metadata.literaryEditionId) : book.metadata?.cover} width={56} ratio={0.7} />
                   </a>
                   <div className="lib-row__text">
                     <strong>{book.title}</strong>
@@ -188,7 +190,7 @@ export function LibraryScreen() {
                 <strong>{query ? `Nada encontrado para “${query}”` : collection ? `Nenhum livro de “${collection}” aqui` : `Nenhum livro em “${tabLabel[tab]}”`}</strong>
                 {!query && (
                   <span className="soft-empty__actions">
-                    <Link className="pill-button" to="/app/library/gerenciar?importar=1">Importar EPUB</Link>
+                    <Link className="pill-button" to="/app/library/gerenciar?adicionar=1">Adicionar livro</Link>
                     <Link className="pill-button" to="/app/explore/gratuitos"><Gift size={15} aria-hidden="true" />Livros gratuitos</Link>
                   </span>
                 )}

@@ -9,7 +9,7 @@ import { cachedSocialRead } from '../community/social-api'
 export type { ClubSummary }
 const clubSummaryPath = '/me/clubs/summary'
 
-export function useMyClubs() {
+export function useMyClubs(revision = 0) {
   const { user } = useAuth()
   const { clubs } = useWorkspace()
   const owner = user?.emailVerified ? user.uid : null
@@ -23,13 +23,13 @@ export function useMyClubs() {
     if (!owner || !user) return
     let live = true
     if (state.key !== key) forgetCached(owner, clubSummaryPath)
-    void cachedSocialRead<ClubSummary[]>(user, clubSummaryPath).then((items) => {
+    void cachedSocialRead<ClubSummary[]>(user, clubSummaryPath, revision > 0).then((items) => {
       if (live) setState({ key, items, error: '' })
     }).catch((error: unknown) => {
       if (live) setState({ key, items: [], error: readableError(error) })
     })
     return () => { live = false }
-  }, [key])
+  }, [key, revision])
   if (state.key !== key) return { items: null, error: '' }
   // Membership changes take effect locally even if the old summary is still in memory.
   const allowed = new Set(clubs.map(({ id }) => id))

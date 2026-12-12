@@ -47,10 +47,10 @@ Nas telas do clube, o cabeçalho é uma faixa escura (`--club-bar-bg`). As abas 
 | `--brand` / `--brand-ink` (`--coral-600`) | `#d44425` | Botão cheio com texto branco, links e textos de ação (AA 4,5:1) |
 | `--brand-soft` | `#ffe9e1` | Pílula selecionada, fundo de ícone |
 | `--text` | `#18181c` | Títulos e texto |
-| `--text-muted` | `#74747b` | Texto secundário (AA 4,6:1) |
+| `--text-muted` | `#62626b` | Texto secundário |
 | `--bg` / `--surface` | `#ffffff` | Fundo e cartões |
 | `--bg-sunken` | `#f6f6f8` | Campos rebaixados, trilhas, estados vazios |
-| `--hero-gradient` | `#ff7a4d → #f6604f → #ec5677 → #e05aa6` | Cabeçalhos, barras internas, capa do perfil, acesso |
+| `--hero-gradient` | `#c34a2a → #c34439 → #be3a5c → #aa3d7b` | Cabeçalhos, barras internas, capa do perfil, acesso |
 
 O texto branco do cabeçalho segue a referência. Com "Contraste alto" ativo no sistema, o gradiente escurece para passar em AA.
 
@@ -74,8 +74,8 @@ O leitor de livros mantém fonte própria (Fraunces e opções do leitor).
 
 | Tipo | Classe | Aparência | Exemplos |
 | --- | --- | --- | --- |
-| Primário | `.button--primary`, `.pill-button--solid` | Coral cheio, texto branco | Aceitar, Publicar, Salvar, Entrar |
-| Contorno | `.button--secondary`, `.pill-button` | Branco com borda coral 1,5px, texto coral | Continuar ▶, Recusar, Participar, Editar perfil |
+| Primário | `.button--primary`, `.pill-button--solid` | Coral cheio, texto branco | Continuar, Aceitar, Publicar, Salvar, Entrar |
+| Contorno | `.button--secondary`, `.pill-button` | Branco com borda coral 1,5px, texto coral | Recusar, Participar, Editar perfil |
 | Discreto | `.button--ghost` | Sem fundo | Cancelar, itens de menu |
 | Perigo | `.button--danger`, `.is-danger` | Vermelho suave | Excluir, Sair da conta |
 | Redondo do cabeçalho | `.hero-icon` | Branco translúcido sobre o gradiente, 44px | Notificações, Pesquisar, Filtros, Criar |
@@ -99,6 +99,14 @@ Todo `input`, `select` e `textarea` recebe o estilo base com especificidade zero
 
 Caixa de seleção e opção redonda são desenhadas em coral. O interruptor é `.toggle`. Rótulos ficam acima do campo (`.field`). Erro de validação usa `aria-invalid` com borda vermelha.
 
+## Revisão do Início em Staging 1.7
+
+A primeira seção mostra a capa em formato de livro, título em Merriweather, autor, posição e ação de leitura. O Início e a Biblioteca priorizam o mesmo título em andamento. Leituras pausadas, abandonadas e concluídas ficam fora do destaque. Sem leitura ativa ou em fila, aparecem atalhos para a biblioteca ou o acervo gratuito e a importação de EPUB.
+
+O Início mostra o encontro futuro mais próximo dos clubes ativos. Os cartões usam a foto enviada, a capa ilustrada da leitura ou uma paisagem original. O feed usa separadores. A navegação inferior reserva mais espaço aos nomes compridos e marca o destino atual com um traço. As abas do perfil rolam sem encolher as palavras.
+
+A abertura dura até 1,6 segundo e pode ser dispensada por toque ou teclado. Abrir a capa de um livro leva 580 ms. A preferência de movimento reduzido desativa as duas animações.
+
 ## Estrutura das telas
 
 - **Telas principais** (Início, Explorar, Biblioteca, Comunidade, Clubes, Perfil): `Hero` + `SheetBody`. A barra inferior fica fixa.
@@ -116,4 +124,4 @@ Configurações → Aparência e personalização:
 
 A prévia é imediata. "Aplicar" salva na conta (`/me/appearance`, campo novo `textColor`). "Restaurar aparência original" volta ao padrão na hora.
 
-Toda cor escolhida passa por `ensureContrast`, para manter o texto em AA sobre o fundo e as superfícies. Preferências salvas com o par de fontes da identidade anterior (Fraunces + Plus Jakarta) passam a usar Inter.
+Toda cor escolhida passa por `ensureContrast`, para manter o texto em AA sobre o fundo e as superfícies. Preferências salvas com o par de fontes da identidade anterior (Fraunces + Plus Jakarta) passam a usar DM Sans.

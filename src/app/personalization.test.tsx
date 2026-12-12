@@ -62,13 +62,12 @@ describe('abertura com livro', () => {
 
   it('escolhe a versão certa para sessão, movimento reduzido e aparelhos modestos', () => {
     expect(introVariant({ seen: true, reducedMotion: false })).toBeNull()
-    expect(introVariant({ seen: false, reducedMotion: true })).toBe('still')
+    expect(introVariant({ seen: false, reducedMotion: true })).toBeNull()
     expect(introVariant({ seen: false, reducedMotion: false, cores: 2 })).toBe('lite')
     expect(introVariant({ seen: false, reducedMotion: false, saveData: true })).toBe('lite')
     expect(introVariant({ seen: false, reducedMotion: false, cores: 8 })).toBe('full')
-    // Mais lenta, mas abaixo de 5 s (movimento automático mais longo pediria controle de pausa).
-    expect(introDuration.full).toBeGreaterThanOrEqual(4000)
-    expect(introDuration.full).toBeLessThan(5000)
+    expect(introDuration.lite).toBeLessThan(introDuration.full)
+    expect(introDuration.full).toBeLessThan(2000)
   })
   it('o zoom final faz a página cobrir a tela inteira, no celular e no computador', () => {
     for (const viewport of [{ width: 375, height: 812 }, { width: 1440, height: 900 }]) {
@@ -88,6 +87,11 @@ describe('abertura com livro', () => {
     expect(screen.queryByTestId('book-intro')).not.toBeInTheDocument()
     unmount()
     render(<BookOpening />)
+    expect(screen.queryByTestId('book-intro')).not.toBeInTheDocument()
+  })
+  it('pode dispensar a abertura com um toque', () => {
+    render(<BookOpening />)
+    fireEvent.click(screen.getByTestId('book-intro'))
     expect(screen.queryByTestId('book-intro')).not.toBeInTheDocument()
   })
   it('sai sozinha depois da duração prevista', () => {

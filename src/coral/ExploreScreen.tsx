@@ -10,7 +10,7 @@ import { cachedSocialRead, socialRead } from '../community/social-api'
 import { useWorkspace } from '../workspace/WorkspaceProvider'
 import type { WorkspaceState } from '../../server/src/workspace-model'
 import { useDiscoverClubs } from './data'
-import { BookCover, compact, Hero, HeroBell, HeroIcon, SectionHead, SheetBody } from './kit'
+import { BookCover, compact, Hero, HeroBell, SectionHead, SheetBody } from './kit'
 import { ClubTile } from './pieces'
 import { FreeBooksTeaser } from './FreeBooksScreen'
 
@@ -40,7 +40,7 @@ export function ExploreScreen() {
   const search = (params.get('q') ?? '').trim()
   const category = categories.find((item) => item.id === params.get('categoria')) ?? null
   const [discover, setDiscover] = useState<Discover | null>(() => peekCached(null, '/public/discover') ?? null)
-  const [catalog, setCatalog] = useState<{ key: string; items: CatalogEntry[]; error: string } | null>(null)
+  const [catalog, setCatalog] = useState<{ key: string; items: CatalogEntry[]; error: string; loading?: boolean } | null>(null)
   const [people, setPeople] = useState<Person[] | null>(null)
   const [book, setBook] = useState<{ title: string; author: string; metadata?: Metadata; posts?: number } | null>(null)
   const clubs = useDiscoverClubs(search || category?.label || '')
@@ -58,7 +58,7 @@ export function ExploreScreen() {
     if (!catalogKey) { setCatalog(null); return }
     let live = true
     const path = `/catalog?${catalogKey}`
-    setCatalog({ key: catalogKey, items: peekCached<{items: CatalogEntry[]}>(null, path)?.items ?? [], error: '' })
+    setCatalog({ key: catalogKey, loading: true, items: peekCached<{items: CatalogEntry[]}>(null, path)?.items ?? [], error: '' })
     // O catálogo aceita uma consulta por segundo no servidor: espera e tenta de novo (até 3 vezes).
     const attempt = (left: number): Promise<{ items: CatalogEntry[] }> =>
       readCached(null, path, () => publicRequest<{ items: CatalogEntry[] }>(path)).catch((err) =>
@@ -98,9 +98,7 @@ export function ExploreScreen() {
     <div className="explore-screen">
       <Hero
         title="Explorar"
-        subtitle="Descubra livros, clubes e pessoas que amam ler."
-        subtitleBelow
-        actions={<><HeroBell /><HeroIcon label="Pesquisar" onClick={() => input.current?.focus()}><Search size={21} strokeWidth={1.9} /></HeroIcon></>}
+        actions={<HeroBell />}
       >
         <form className="search-field" role="search" onSubmit={(event) => { event.preventDefault(); submit(query) }}>
           <Search size={19} aria-hidden="true" />
@@ -114,91 +112,88 @@ export function ExploreScreen() {
             </button>
           ))}
         </div>
-
       </Hero>
       <SheetBody className="explore-sheet">
         {search && <p className="explore-result-note">Resultados para “{search}”</p>}
 
-        {!search && (
+        {!search && trending.length > 0 && (
           <section aria-labelledby="explore-trending">
             <SectionHead id="explore-trending" title="Livros em alta" to="/app/community" linkLabel="Ver todos" />
-            {trending.length ? (
-              <div className="h-scroll">
-                {trending.map((item, index) => (
-                  <button key={`${item.title}-${item.author}`} type="button" className="cover-button" onClick={() => setBook(item)} aria-label={`${index + 1}º em alta: ${item.title}, ${item.posts} publicações`}>
-                    <BookCover title={item.title} author={item.author} width={92} ratio={0.86} rank={index + 1} />
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="soft-empty">Quando a comunidade falar de livros, os mais comentados do mês aparecem aqui.</p>
-            )}
+            <div className="h-scroll trending-shelf">
+              {trending.map((item, index) => (
+                <button key={`${item.title}-${item.author}`} type="button" className="cover-button" onClick={() => setBook(item)} aria-label={`${index + 1}º em alta: ${item.title}, ${item.posts === 1 ? '1 publicação' : `${item.posts} publicações`}`}>
+                  <BookCover title={item.title} author={item.author} width={86} ratio={0.72} rank={index + 1} />
+                  {trending.length === 1 && <span><strong>{item.title}</strong><small>{item.author}</small><small>{item.posts === 1 ? '1 publicação' : `${item.posts} publicações`}</small></span>}
+                </button>
+              ))}
+            </div>
           </section>
         )}
 
-        <section aria-labelledby="explore-clubs">
-          <SectionHead id="explore-clubs" title={search ? 'Clubes' : 'Clubes populares'} to="/app/clubs" />
-          <div className="h-scroll">
-            {clubs.page?.items.map((club) => (
-              <ClubTile key={club.id} name={club.name} accent={club.accent} coverMediaId={club.coverMediaId} publicMedia onOpen={() => navigate(`/app/clubs?clube=${club.id}`)} />
-            ))}
-            {!clubs.page && [0, 1, 2].map((key) => <span key={key} className="skeleton skeleton-tile" aria-hidden="true" />)}
-          </div>
-          {clubs.page && !clubs.page.items.length && <p className="soft-empty">Nenhum clube aberto encontrado{search ? ` para “${search}”` : ''}.</p>}
-        </section>
+        {Boolean(search || category || clubs.page?.items.length || clubs.error) && (
+          <section aria-labelledby="explore-clubs">
+            <SectionHead id="explore-clubs" title={search ? 'Clubes' : 'Clubes populares'} to="/app/clubs" />
+            <div className="h-scroll">
+              {clubs.page?.items.map((club) => (
+                <ClubTile key={club.id} name={club.name} accent={club.accent} coverMediaId={club.coverMediaId} publicMedia onOpen={() => navigate(`/app/clubs?clube=${club.id}`)} />
+              ))}
+              {!clubs.page && !clubs.error && [0, 1, 2].map((key) => <span key={key} className="skeleton skeleton-tile" aria-hidden="true" />)}
+            </div>
+            {clubs.error && <p role="alert" className="access-error">{clubs.error}</p>}
+            {clubs.page && !clubs.page.items.length && <p className="soft-empty">Nenhum clube aberto encontrado{search ? ` para “${search}”` : ''}.</p>}
+          </section>
+        )}
 
         {!search && !category && <FreeBooksTeaser />}
 
-        {catalog && (
+        {catalog?.key === catalogKey && (
           <section aria-labelledby="explore-catalog">
             <SectionHead id="explore-catalog" title={search ? 'Livros' : category ? `Livros de ${category.label}` : 'Lançamentos'} />
             <div className="h-scroll">
               {catalog.items.map((item) => (
                 <button key={item.key} type="button" className="cover-button" onClick={() => setBook(item)} aria-label={`${item.title}, de ${item.author}`}>
-                  <BookCover title={item.title} author={item.author} image={item.metadata.cover} width={search || category ? 104 : 86} ratio={search || category ? 0.82 : 1.05} />
+                  <BookCover title={item.title} author={item.author} image={item.metadata.cover} width={search || category ? 104 : 86} ratio={0.72} />
                 </button>
               ))}
-              {!catalog.items.length && !catalog.error && [0, 1, 2, 3].map((key) => <span key={key} className="skeleton" style={{ width: 104, aspectRatio: '0.82', borderRadius: 6 }} aria-hidden="true" />)}
+              {!catalog.items.length && catalog.loading && [0, 1, 2, 3].map((key) => <span key={key} className="skeleton" style={{ width: 104, aspectRatio: '0.82', borderRadius: 6 }} aria-hidden="true" />)}
             </div>
+            {!catalog.loading && !catalog.items.length && !catalog.error && <p className="soft-empty">Nenhum livro encontrado.</p>}
             {catalog.error && <p className="access-error" role="alert">{catalog.error}</p>}
           </section>
         )}
 
-
-        <section aria-labelledby="explore-people">
-          <SectionHead id="explore-people" title={search ? 'Pessoas' : 'Leitores recomendados'} />
-          {people === null ? (
-            <span className="skeleton" style={{ display: 'block', height: 64, borderRadius: 16 }} aria-hidden="true" />
-          ) : people.length ? (
-            <div className="h-scroll">
-              {people.map((person) => <PersonChip key={person.id} person={person} />)}
-            </div>
-          ) : (
-            <p className="soft-empty">Ninguém encontrado{search ? ` para “${search}”` : ''}.</p>
-          )}
-        </section>
+        {Boolean(search || category || people?.length) && (
+          <section aria-labelledby="explore-people">
+            <SectionHead id="explore-people" title={search ? 'Pessoas' : 'Leitores recomendados'} />
+            {people === null ? (
+              <span className="skeleton" style={{ display: 'block', height: 64, borderRadius: 16 }} aria-hidden="true" />
+            ) : people.length ? (
+              <div className="h-scroll">
+                {people.map((person) => <PersonChip key={person.id} person={person} />)}
+              </div>
+            ) : (
+              <p className="soft-empty">Ninguém encontrado{search ? ` para “${search}”` : ''}.</p>
+            )}
+          </section>
+        )}
 
         {search ? (
           <PostResults query={search} />
-        ) : (
+        ) : discussions.length > 0 && (
           <section aria-labelledby="explore-highlights">
             <SectionHead id="explore-highlights" title="Destaques da comunidade" to="/app/community" />
-            {discussions.length ? (
-              <div className="highlight-list">
-                {discussions.map((item) => (
-                  <Link key={item.id} className="highlight-card" to={`/app/community?post=${item.id}`}>
-                    <BookCover title={item.bookTitle || item.body.slice(0, 30)} author={item.bookAuthor} width={92} ratio={1.08} />
-                    <span className="highlight-card__body">
-                      <span className="highlight-card__label"><UsersRound size={14} aria-hidden="true" />{item.comments > 0 ? 'Discussão em alta' : 'Em destaque'}</span>
-                      <strong>{item.body}</strong>
-                      <span className="highlight-card__meta"><span><MessageCircle size={14} aria-hidden="true" />{item.comments} comentário{item.comments === 1 ? '' : 's'}</span><span><Heart size={14} aria-hidden="true" />{compact(item.likes)} curtida{item.likes === 1 ? '' : 's'}</span></span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <p className="soft-empty">As conversas mais comentadas do mês aparecem aqui.</p>
-            )}
+            <div className="highlight-list">
+              {discussions.map((item) => (
+                <Link key={item.id} className="highlight-card" to={`/app/community?post=${item.id}`}>
+                  <BookCover title={item.bookTitle || item.body.slice(0, 30)} author={item.bookAuthor} width={92} ratio={1.08} />
+                  <span className="highlight-card__body">
+                    <span className="highlight-card__label"><UsersRound size={14} aria-hidden="true" />{item.comments > 0 ? 'Discussão em alta' : 'Em destaque'}</span>
+                    <strong>{item.body}</strong>
+                    <span className="highlight-card__meta"><span><MessageCircle size={14} aria-hidden="true" />{item.comments} comentário{item.comments === 1 ? '' : 's'}</span><span><Heart size={14} aria-hidden="true" />{compact(item.likes)} curtida{item.likes === 1 ? '' : 's'}</span></span>
+                  </span>
+                </Link>
+              ))}
+            </div>
           </section>
         )}
       </SheetBody>

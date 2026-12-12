@@ -109,9 +109,6 @@ export function CommunityScreen() {
     <div className="community-screen">
       <Hero
         title="Comunidade"
-        subtitle="Conecte-se, discuta e leia junto"
-        small
-        leading={<span className="hero-glyph" aria-hidden="true"><UsersRound size={28} /></span>}
         actions={<>
           <HeroBell />
           {verified ? (
@@ -143,7 +140,7 @@ export function CommunityScreen() {
           <Link className="text-link" to="/app/community">← Voltar às novidades</Link>
         ) : (
           <section aria-labelledby="community-clubs">
-            <SectionHead id="community-clubs" title="Seus clubes e comunidades" to="/app/clubs" />
+            <SectionHead id="community-clubs" title="Seus clubes" to="/app/clubs" />
             <div className="h-scroll stories">
               <Link className="story" to="/app/clubs?criar=1">
                 <span className="story__ring story__ring--add"><span><Plus size={24} aria-hidden="true" /></span></span>
@@ -168,7 +165,7 @@ export function CommunityScreen() {
         {showFeed && <section aria-labelledby="community-feed">
           {!selected && !debates && (
             <div className="section-head">
-              <h2 id="community-feed">{search ? `Sobre “${search}”` : 'Novidades da comunidade'}</h2>
+              <h2 id="community-feed">{search ? `Sobre “${search}”` : 'Publicações'}</h2>
               {search ? (
                 <button type="button" className="sort-pill" onClick={() => { const next = new URLSearchParams(params); next.delete('q'); setParams(next, { replace: true }) }}>
                   Limpar <X size={14} aria-hidden="true" />
@@ -213,7 +210,7 @@ export function CommunityScreen() {
           {!busy && !error && !page.items.length && (
             <div className="soft-empty">
               <PenLine size={26} aria-hidden="true" />
-              <h2 className="soft-empty__title">{debates ? 'Nenhum debate aberto' : order === 'saved' ? 'Nenhuma publicação salva' : order === 'following' ? 'Quem você segue ainda não publicou' : 'Há espaço para novas histórias'}</h2>
+              <h2 className="soft-empty__title">{debates ? 'Nenhum debate aberto' : order === 'saved' ? 'Nenhuma publicação salva' : order === 'following' ? 'Quem você segue ainda não publicou' : 'Sobre qual livro você quer conversar?'}</h2>
               {verified && (debates || order === 'recent') && <button type="button" className="pill-button" onClick={() => setComposing(debates ? 'debate' : 'post')}>{debates ? 'Abrir debate' : 'Criar publicação'}</button>}
               {!verified && <Link className="pill-button pill-button--solid" to="/account">Entre para publicar</Link>}
             </div>

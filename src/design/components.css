@@ -239,6 +239,9 @@ input[type='color'] { width: 56px; height: 40px; padding: 2px; border: 1px solid
 .cover-art::after { content: ''; position: absolute; left: -10%; right: -10%; bottom: -6%; z-index: -1; height: 26%; background: color-mix(in srgb, var(--cover-bg) 70%, #000); border-radius: 50% 50% 0 0 / 70% 70% 0 0; opacity: .55; }
 .cover-art__title { position: relative; z-index: 1; display: -webkit-box; overflow: hidden; font-family: var(--font-reading); font-size: clamp(0.5rem, 15cqi, 1.6rem); font-weight: 500; line-height: 1.04; letter-spacing: 0.06em; text-transform: uppercase; overflow-wrap: anywhere; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
 .cover-art__author { position: relative; z-index: 1; max-width: 100%; overflow: hidden; font-size: clamp(0.4rem, 6.5cqi, 0.7rem); font-weight: 600; letter-spacing: 0.12em; opacity: .85; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.cover-art__title { text-wrap: balance; }
+.lib-row .cover-art__title { font-size: 14cqi; letter-spacing: .015em; }
+.lib-row .cover-art__author { display: none; }
 .cover-art--sm { width: 52px; }
 .cover-art--sm .cover-art__author { display: none; }
 .cover-art--lg { width: clamp(124px, 30vw, 168px); }
