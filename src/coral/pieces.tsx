@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FileUp, NotebookPen, RefreshCw, BookMarked, BookOpen, CheckCircle2, Ellipsis, Heart, Play, Share2, Trash2, UsersRound } from 'lucide-react'
+import { FileUp, NotebookPen, RefreshCw, BookMarked, BookOpen, CheckCircle2, Ellipsis, Heart, ArrowRight, Share2, Trash2, UsersRound } from 'lucide-react'
 import type { WorkspaceState, ReadingState } from '../../server/src/workspace-model'
 import { Sheet } from '../components/Sheet'
 import { CoverArt } from '../components/ui'
@@ -8,6 +8,7 @@ import { PrivateMedia } from '../community/PrivateMedia'
 import { openBook } from '../workspace/BookOpener'
 import { ShareSheet } from '../workspace/BookShare'
 import { useWorkspace } from '../workspace/WorkspaceProvider'
+import { literaryCoverUrl } from '../literary/api'
 import { BookCover, compact } from './kit'
 
 type Book = WorkspaceState['books'][number]
@@ -37,33 +38,38 @@ export function ReadingCard({ book, entry, onMore }: { book: Book; entry: Entry;
   const open = useOpenBook()
   const navigate = useNavigate()
   const percent = entry?.percent ?? 0
+  const resume = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    open(event, book)
+    if (!event.defaultPrevented) {
+      event.preventDefault()
+      navigate(`/app/reader/${book.id}`)
+    }
+  }
+  const cover = book.metadata?.literaryEpub ? literaryCoverUrl(book.metadata.literaryEditionId) : book.metadata?.cover
   return (
-    <article className="continue-card" aria-label={`Continuar lendo ${book.title}`}>
-      <a href={`#/app/reader/${book.id}`} onClick={(event) => { open(event, book); if (!event.defaultPrevented) { event.preventDefault(); navigate(`/app/reader/${book.id}`) } }} aria-label={`Abrir ${book.title}`}>
-        <BookCover title={book.title} author={book.author} bookId={book.id} image={book.metadata?.cover} width={84} ratio={0.86} />
+    <article className="continue-card" aria-label={`Leitura de ${book.title}`}>
+      <a className="continue-card__cover" href={`#/app/reader/${book.id}`} onClick={resume} aria-label={`Abrir ${book.title}`}>
+        <BookCover title={book.title} author={book.author} bookId={book.id} image={cover} width={96} ratio={0.68} />
       </a>
       <div className="continue-card__body">
         <div className="continue-card__top">
-          <div style={{ minWidth: 0 }}>
-            <h3 className="continue-card__title">{book.title}</h3>
-            <p className="continue-card__author">{book.author}</p>
-          </div>
+          <h3 className="continue-card__title">{book.title}</h3>
           <button type="button" className="more-button" aria-label={`Opções de ${book.title}`} onClick={onMore}>
             <Ellipsis size={20} />
           </button>
         </div>
+        <p className="continue-card__author">{book.author}</p>
         <div className="continue-card__progress">
-          <span className="progress-track" role="progressbar" aria-label="Progresso de leitura" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-            <span style={{ width: `${percent}%` }} />
-          </span>
+          <span>{chapterLabel(book, entry)}</span>
           <strong>{percent}%</strong>
         </div>
-        <div className="continue-card__foot">
-          <span className="continue-card__chapter"><BookOpen size={15} aria-hidden="true" />{chapterLabel(book, entry)}</span>
-          <a className="pill-button" href={`#/app/reader/${book.id}`} onClick={(event) => { open(event, book); if (!event.defaultPrevented) { event.preventDefault(); navigate(`/app/reader/${book.id}`) } }}>
-            {percent > 0 ? 'Continuar' : 'Começar'} <Play size={12} fill="currentColor" aria-hidden="true" />
-          </a>
-        </div>
+        <span className="progress-track" role="progressbar" aria-label="Progresso de leitura" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+          <span style={{ width: `${percent}%` }} />
+        </span>
+        <a className="pill-button pill-button--solid" href={`#/app/reader/${book.id}`} onClick={resume}>
+          {percent > 0 ? 'Continuar' : 'Começar'} <ArrowRight size={15} aria-hidden="true" />
+        </a>
       </div>
     </article>
   )
@@ -139,11 +145,47 @@ export function ClubArt({ accent, coverMediaId, book, publicMedia = false, name 
         <PrivateMedia previewOnly publicMedia={publicMedia} media={{ id: coverMediaId, kind: 'image', width: 4, height: 3, duration: null }} alt={`Capa de ${name}`} />
       </span>
     )
+  const initials = name.trim().split(/\s+/).filter(word => !/^(d[ao]s?|e|de)$/i.test(word))
+    .slice(0, 2).map(word => Array.from(word)[0]).join('').toLocaleUpperCase('pt-BR')
+  // A cor do clube permanece no céu. Sem uma foto, o nome escolhe uma gravura estável.
+  const scene = [...name].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 3
   const style = { '--club-art': `linear-gradient(150deg, ${accent} 0%, color-mix(in srgb, ${accent} 55%, #000) 100%)` } as CSSProperties
   return (
     <span className="club-tile__art">
       <span className="club-art" style={style}>
-        {book && <span className="club-art__book"><CoverArt title={book.title} author={book.author} /></span>}
+        {book ? <span className="club-art__book"><CoverArt title={book.title} author={book.author} /></span>
+          : <>
+              <svg className="club-art__landscape" viewBox="0 0 180 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                {scene === 0 ? (
+                  <>
+                    <path fill="#e29658" d="M0 0h180v128H0z" opacity=".75" />
+                    <circle cx="125" cy="35" r="21" fill="#ffe0a0" />
+                    <path fill="#ab5138" d="M0 51L22 36l16 8 31-16 20 13 21 8 47-15 23 4v90H0z" />
+                    <path fill="#643e39" d="M0 33q51 7 89 37 58-24 91-23v81H0z" />
+                    <path fill="#432d31" d="M0 83q60-26 180-10v55H0z" />
+                  </>
+                ) : scene === 1 ? (
+                  <>
+                    <path fill="#4cabb0" d="M0 0h180v128H0z" opacity=".72" />
+                    <circle cx="47" cy="33" r="19" fill="#f4d29c" />
+                    <path fill="#356878" d="M0 30l32 15 44-13 29 9 53-27 22 10v104H0z" />
+                    <path fill="#91c3bb" d="M0 52h180v76H0z" />
+                    <path fill="#245151" d="M0 20l40 23 49 14H0zm180 5-37 22-40 16 77 12z" />
+                    <path fill="#13383a" d="M0 51q64 8 180 46v31H0z" />
+                  </>
+                ) : (
+                  <>
+                    <path fill="#282755" d="M0 0h180v128H0z" opacity=".55" />
+                    <path fill="#ffdda3" d="M128 10a17 17 0 1 0 20 20 17 17 0 0 1-20-20" />
+                    <path stroke="#ffe5ba" strokeWidth="2" d="M19 24h2m53-12h2m-20 24h2m47-14h2m52-8h2" />
+                    <path fill="#986885" d="M0 44q50-27 114 6l66-16v94H0z" />
+                    <path fill="#503557" d="M0 53q62-26 180 12v63H0z" />
+                    <path fill="#302940" d="M0 85q65-19 180-35v78H0z" />
+                  </>
+                )}
+              </svg>
+              <span className="club-art__initials" aria-hidden="true">{initials}</span>
+            </>}
       </span>
     </span>
   )

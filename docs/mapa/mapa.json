@@ -6,10 +6,10 @@
     "repositorio": "https://github.com/layonlad/Aplica-o-Clube-do-Livro"
   },
   "estado": {
-    "fase": "Versão 1.6 em produção nos dois sites",
+    "fase": "Versão 1.6 em produção e revisão visual 1.7 em Staging local",
     "tom": "ok",
     "resumo": "Os dois sites servem o commit 4510001. Proprietários e administradores podem excluir um clube após confirmar. Membros podem sair individualmente. Os documentos legais e o aceite versionado das contas novas seguem disponíveis.",
-    "proximoPasso": "Concluir a revisão contratual de transferência internacional e validar a operação do atendimento de privacidade.",
+    "proximoPasso": "Revisar a candidata 1.7 no localhost antes de autorizar a promoção. Permanecem pendentes a revisão contratual de transferência internacional e a validação do atendimento de privacidade.",
     "pendencias": [
       "Responsável e canal de privacidade informados e disponíveis no app. A política registra a revisão em andamento sobre transferência internacional. Validar a entrega e os prazos de atendimento, a retenção por categoria e o enquadramento de menores.",
       "Regras de cliente bloqueiam acesso direto ao Firestore do chat e Firebase Storage. Buckets de mídia e operações com bloqueio público. Falta testar recuperação de mídia e estabelecer descarte das cópias antigas.",
@@ -57,7 +57,7 @@
       "id": "staging",
       "nome": "Staging (localhost)",
       "url": "http://localhost:5174",
-      "versao": "Ensaio local da versão 1.6, já promovida. A central avançada segue no PR 62.",
+      "versao": "Candidata 1.7 com revisão do Início e da navegação. A central avançada segue no PR 62.",
       "atualizacao": "Iniciar com npm run staging e testar antes da promoção aprovada",
       "tom": "neutro"
     },
@@ -417,6 +417,13 @@
     }
   ],
   "atualizacoes": [
+    {
+      "data": "2026-12-12",
+      "autor": "Codex",
+      "titulo": "Início, leitura e navegação da versão 1.7 em Staging",
+      "resumo": "A prévia local destaca o livro em andamento e o próximo encontro. A primeira leitura tem atalhos para o acervo e a importação de EPUB. Perfil, Biblioteca, Comunidade, Explorar, Clubes e acesso receberam ajustes de texto, toque e espaçamento. Chrome e WebKit conferidos de 320 a 1366 px, incluindo modo escuro e fonte ampliada. O lockfile atualiza React Router e o driver WebSocket para corrigir os alertas da auditoria de produção. A produção permanece na versão 1.6.",
+      "pr": "https://github.com/layonlad/Aplica-o-Clube-do-Livro/pull/71"
+    },
     {
       "data": "2026-11-24",
       "autor": "Codex",

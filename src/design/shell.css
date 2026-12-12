@@ -27,7 +27,7 @@ html:has(.bottom-nav) { scroll-padding-bottom: calc(var(--nav-height) + env(safe
   left: 0;
   z-index: var(--z-nav);
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: 1fr 1.15fr 1.34fr 1.65fr 1fr;
   height: calc(var(--nav-height) + env(safe-area-inset-bottom));
   padding: 6px max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
   background: var(--surface-raised);
@@ -42,7 +42,7 @@ html:has(.bottom-nav) { scroll-padding-bottom: calc(var(--nav-height) + env(safe
   justify-content: center;
   flex-direction: column;
   gap: 4px;
-  padding-top: 4px;
+  padding-block: 2px 6px;
   color: var(--text-muted);
   font-size: var(--text-nav);
   font-weight: var(--weight-medium);
@@ -50,19 +50,23 @@ html:has(.bottom-nav) { scroll-padding-bottom: calc(var(--nav-height) + env(safe
   transition: color var(--dur-fast) var(--ease-out);
 }
 .bottom-nav a span { max-width: 100%; text-align: center; overflow-wrap: anywhere; }
+@media (max-width: 359px) {
+  .bottom-nav { grid-template-columns: .94fr 1.14fr 1.35fr 1.63fr .94fr; }
+}
 .bottom-nav a svg { transition: transform var(--dur-base) var(--ease-spring); }
 .bottom-nav a:active svg { transform: scale(.88); }
 .bottom-nav a.active { color: var(--brand-ink); font-weight: var(--weight-semibold); }
 .bottom-nav a.active svg { color: var(--accent); }
-/* Ícone ativo preenchido, como nas referências (casa, bússola, livro e pessoas cheios em coral) */
-.bottom-nav a.nav-home.active svg path:first-of-type,
-.bottom-nav a.nav-library.active svg path,
-.bottom-nav a.nav-community.active svg path:first-of-type,
-.bottom-nav a.nav-community.active svg circle,
-.bottom-nav a.nav-profile.active svg circle,
-.bottom-nav a.nav-explore.active svg circle { fill: currentColor; }
-.bottom-nav a.nav-home.active svg path:last-of-type { stroke: var(--surface-raised); }
-.bottom-nav a.nav-explore.active svg path, .bottom-nav a.nav-explore.active svg polygon { fill: var(--surface-raised); stroke: var(--surface-raised); }
+/* O desenho de cada ícone continua legível quando selecionado, inclusive com alto contraste. */
+.bottom-nav a.active::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  width: 26px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 0 0 4px 4px;
+}
 @media (hover: hover) { .bottom-nav a:not(.active):hover { color: var(--text); } }
 
 /* ── Trilho lateral (computador) ── */

@@ -193,6 +193,6 @@ it('mantém a comunidade acessível mesmo se o carregamento da biblioteca pessoa
   ).toBeInTheDocument()
   expect(await screen.findByText('Sua biblioteca está indisponível agora.')).toBeInTheDocument()
   expect(
-    await screen.findByRole('heading', { name: 'Há espaço para novas histórias' }),
+    await screen.findByRole('heading', { name: 'Sobre qual livro você quer conversar?' }),
   ).toBeInTheDocument()
 })

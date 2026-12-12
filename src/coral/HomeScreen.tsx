@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { BookOpen, Compass, PenLine, Plus, UsersRound } from 'lucide-react'
+import { ArrowRight, CalendarDays, PenLine, Plus, Upload, UsersRound } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { UserAvatar, useOwnAvatar } from '../components/UserAvatar'
 import { PostCard } from '../community/ClubWall'
@@ -8,80 +8,140 @@ import { useWorkspace } from '../workspace/WorkspaceProvider'
 import { useCommunityPosts, useFollowingReaders, useMyClubs, useDiscoverClubs } from './data'
 import { Hero, HeroBell, HeroSearch, SectionHead, SheetBody } from './kit'
 import { BookActions, ClubTile, ReadingCard } from './pieces'
+import { pickReading } from './reading'
+import shelf from './shelf.svg'
+import './home.css'
 
+function ReadingStart({ hasBooks }: { hasBooks: boolean }) {
+  return (
+    <div className="reading-start">
+      <div>
+        <h2 id="home-reading">{hasBooks ? 'Sua próxima leitura' : 'Por onde começar?'}</h2>
+        <p>{hasBooks ? 'Escolha outro livro ou traga um EPUB.' : 'Escolha um livro do acervo gratuito ou traga um EPUB.'}</p>
+      </div>
+      <img src={shelf} alt="" width="130" height="112" />
+      <div className="reading-start__links">
+        <Link className="pill-button pill-button--solid" to={hasBooks ? '/app/library' : '/app/explore/gratuitos'}>
+          {hasBooks ? 'Minha biblioteca' : 'Livros gratuitos'} <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+        <Link to="/app/library/gerenciar?importar=1"><Upload size={15} aria-hidden="true" /> Importar EPUB</Link>
+      </div>
+    </div>
+  )
+}
+
+function LoadError({ message, retry }: { message: string; retry: () => void }) {
+  return <div className="home-retry" role="alert">{message}<button type="button" className="text-link" onClick={retry}>Tentar novamente</button></div>
+}
+
+/** A descoberta só é consultada quando a pessoa não participa de nenhum clube. */
+function DiscoverRow() {
+  const navigate = useNavigate()
+  const [attempt, retry] = useState(0)
+  const { page, error } = useDiscoverClubs('', attempt)
+  if (error) return <LoadError message={error} retry={() => retry(attempt + 1)} />
+  if (!page) return <ClubSkeleton />
+  if (!page.items.length) return (
+    <Link className="home-prompt" to="/app/clubs?criar=1">
+      <UsersRound aria-hidden="true" />
+      <span><strong>Criar um clube</strong><small>Convide amigos para ler com você.</small></span>
+      <Plus size={19} aria-hidden="true" />
+    </Link>
+  )
+  return (
+    <div className="h-scroll">
+      {page.items.slice(0, 8).map((club) => (
+        <ClubTile key={club.id} name={club.name} accent={club.accent} coverMediaId={club.coverMediaId} publicMedia onOpen={() => navigate(`/app/clubs?clube=${club.id}`)} />
+      ))}
+    </div>
+  )
+}
+
+function ClubSkeleton() {
+  return <div className="h-scroll" role="status" aria-label="Carregando clubes">{[0, 1, 2].map((key) => <span key={key} className="skeleton skeleton-tile" aria-hidden="true" />)}</div>
+}
+
+function HomeClubs() {
+  const { setScope, clubs: memberships } = useWorkspace()
+  const navigate = useNavigate()
+  const [attempt, retry] = useState(0)
+  const clubs = useMyClubs(attempt)
+  const joined = memberships.length > 0
+  const now = Date.now()
+  const next = clubs.items?.flatMap(({ id, name, nextEvent }) =>
+    nextEvent && Date.parse(nextEvent.date) > now ? [{ id, name, ...nextEvent }] : []
+  ).sort((a, b) => Date.parse(a.date) - Date.parse(b.date))[0]
+  function openClub(id: string, path = '/app') {
+    setScope(id)
+    navigate(path)
+  }
+  return (
+    <section className="home-clubs" aria-labelledby="home-clubs">
+      <SectionHead id="home-clubs" title={joined ? 'Meus clubes' : 'Clubes'} to="/app/clubs" linkLabel={joined ? 'Ver todos' : 'Encontrar clubes'} />
+      {clubs.error ? <LoadError message={clubs.error} retry={() => retry(attempt + 1)} /> :
+        !clubs.items ? <ClubSkeleton /> : clubs.items.length ? (
+          <div className="h-scroll">
+            {clubs.items.map((club) => (
+              <ClubTile key={club.id} name={club.name} members={club.memberCount} accent={club.accent} coverMediaId={club.coverMediaId} book={club.currentBook} onOpen={() => openClub(club.id)} />
+            ))}
+          </div>
+        ) : <DiscoverRow />}
+      {next && (
+        <button className="home-prompt" type="button" onClick={() => openClub(next.id, '/app/calendar')}>
+          <CalendarDays aria-hidden="true" />
+          <span>
+            <strong>{next.title}</strong>
+            <small>{next.name} · <time dateTime={next.date}>{new Date(next.date).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time></small>
+          </span>
+          <ArrowRight size={18} aria-hidden="true" />
+        </button>
+      )}
+    </section>
+  )
+}
 
 export function HomeScreen() {
-  const { snapshot, setScope } = useWorkspace()
+  const { snapshot } = useWorkspace()
   const { user } = useAuth()
-  const navigate = useNavigate()
   const ownAvatar = useOwnAvatar()
   const { state, reading } = snapshot!
   const [menu, setMenu] = useState<string | null>(null)
-  const current =
-    state.books.find((book) => book.id === state.currentBookId && (reading[book.id]?.percent ?? 0) < 100) ??
-    [...state.books].filter((book) => (reading[book.id]?.percent ?? 0) > 0 && (reading[book.id]?.percent ?? 0) < 100)[0] ??
-    state.books.find((book) => (reading[book.id]?.percent ?? 0) < 100)
-  const name = (user?.displayName ?? '').trim().split(/\s+/)[0]
-  const clubs = useMyClubs()
-  const discover = useDiscoverClubs()
+  const current = pickReading(state, reading)
+  const name = user?.displayName?.trim().split(/\s+/)[0]
+  const today = new Date()
+  const date = today.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
   const friends = useFollowingReaders()
-  const feed = useCommunityPosts('limit=10')
+  const [attempt, retry] = useState(0)
+  const feed = useCommunityPosts('limit=10', attempt)
   const menuBook = state.books.find((book) => book.id === menu)
-  const featured = clubs.items?.length ? clubs.items : null
-  const waitingForClubs = !!user?.emailVerified && clubs.items === null
 
   return (
     <div className="home-screen">
       <Hero
-        title={<>Olá{name ? `, ${name}` : ''} <span aria-hidden="true">👋</span></>}
-        subtitle="Pronto para mais uma leitura?"
+        title={name ? `Olá, ${name}` : 'Olá'}
+        subtitle={date.charAt(0).toUpperCase() + date.slice(1)}
         small
         leading={
-          <Link to={user ? '/app/profile' : '/account'} className="hero-avatar" aria-label={user ? 'Abrir meu perfil' : 'Entrar na sua conta'}>
-            <UserAvatar name={user?.displayName || name || '?'} avatarId={ownAvatar} size="lg" />
-            {user?.emailVerified && <span className="hero-avatar__online" aria-hidden="true" />}
+          <Link to="/app/profile" className="hero-avatar" aria-label="Abrir meu perfil">
+            <UserAvatar name={user?.displayName || 'Leitor'} avatarId={ownAvatar} size="lg" />
           </Link>
         }
         actions={<><HeroBell /><HeroSearch /></>}
       />
       <SheetBody>
         <section aria-labelledby="home-reading">
-          <SectionHead id="home-reading" title="Continuar lendo" to="/app/library" linkLabel="Ver biblioteca" />
           {current ? (
-            <ReadingCard book={current} entry={reading[current.id]} onMore={() => setMenu(current.id)} />
-          ) : (
-            <div className="soft-empty">
-              <BookOpen size={26} aria-hidden="true" />
-              <strong>Nenhuma leitura em andamento</strong>
-              <span>Importe um EPUB ou adicione um livro para começar.</span>
-              <Link className="pill-button" to="/app/library">Abrir biblioteca</Link>
-            </div>
-          )}
+            <>
+              <SectionHead id="home-reading" title={reading[current.id]?.percent ? 'Continuar lendo' : 'Próxima leitura'} to="/app/library" linkLabel="Biblioteca" />
+              <ReadingCard book={current} entry={reading[current.id]} onMore={() => setMenu(current.id)} />
+            </>
+          ) : <ReadingStart hasBooks={state.books.length > 0} />}
         </section>
-
-        <section aria-labelledby="home-clubs">
-          <SectionHead id="home-clubs" title={featured ? 'Clubes em destaque' : 'Clubes para conhecer'} to="/app/clubs" />
-          <div className="h-scroll">
-            {featured
-              ? featured.map((club) => (
-                  <ClubTile key={club.id} name={club.name} members={club.memberCount} accent={club.accent} coverMediaId={club.coverMediaId} book={club.currentBook} onOpen={() => { setScope(club.id); navigate('/app') }} />
-                ))
-              : !waitingForClubs && discover.page?.items.slice(0, 8).map((club) => (
-                  <ClubTile key={club.id} name={club.name} accent={club.accent} coverMediaId={club.coverMediaId} publicMedia onOpen={() => navigate(`/app/clubs?clube=${club.id}`)} />
-                ))}
-            {!featured && (waitingForClubs || !discover.page) && [0, 1, 2].map((key) => <span key={key} className="skeleton skeleton-tile" aria-hidden="true" />)}
-            {!waitingForClubs && !featured && discover.page && !discover.page.items.length && (
-              <Link className="add-tile" to="/app/clubs?criar=1" style={{ width: 146, aspectRatio: '1.18' }}>
-                <Plus size={22} aria-hidden="true" />Criar um clube
-              </Link>
-            )}
-          </div>
-        </section>
-
+        <HomeClubs />
         {friends && friends.length > 0 && (
           <section className="home-friends" aria-labelledby="home-friends">
             <div className="section-head">
-              <h2 id="home-friends">Leituras dos amigos</h2>
+              <h2 id="home-friends"><Link to="/app/community?aba=seguindo">Quem você segue</Link></h2>
               <div className="avatar-stack">
                 {friends.slice(0, 3).map((person) => (
                   <Link key={person.id} to={`/app/people/${person.id}`} aria-label={`${person.name}${person.book ? `, lendo ${person.book}` : ''}`}>
@@ -93,10 +153,9 @@ export function HomeScreen() {
             </div>
           </section>
         )}
-
         <section aria-labelledby="home-feed">
-          <SectionHead id="home-feed" title="Novidades da comunidade" to="/app/community" linkLabel="Ver mais" />
-          <div className="social-feed coral-feed">
+          <SectionHead id="home-feed" title="Na comunidade" to="/app/community" linkLabel="Ver mais" />
+          <div className="social-feed coral-feed" aria-busy={feed.busy}>
             {feed.page?.items.slice(0, 5).map((post) => (
               <PostCard
                 key={post.id}
@@ -107,31 +166,16 @@ export function HomeScreen() {
               />
             ))}
             {feed.busy && !feed.page && <span className="skeleton" style={{ height: 150, borderRadius: 16 }} aria-hidden="true" />}
-            {feed.page && !feed.page.items.length && (
-              <div className="soft-empty">
-                <PenLine size={24} aria-hidden="true" />
-                <strong>Nada por aqui ainda</strong>
-                <span>Seja a primeira pessoa a contar o que está lendo.</span>
-                <Link className="pill-button" to="/app/community?publicar=1">Publicar</Link>
-              </div>
+            {feed.page && !feed.page.items.length && !feed.error && (
+              <Link className="home-prompt" to="/app/community?publicar=1">
+                <PenLine aria-hidden="true" />
+                <span><strong>O que você está lendo?</strong><small>Escreva para a comunidade.</small></span>
+                <ArrowRight size={18} aria-hidden="true" />
+              </Link>
             )}
-            {feed.error && <p role="alert" className="access-error">{feed.error}</p>}
+            {feed.error && <LoadError message={feed.error} retry={() => retry(attempt + 1)} />}
           </div>
         </section>
-        {!user && (
-          <div className="soft-empty">
-            <UsersRound size={24} aria-hidden="true" />
-            <strong>Leia junto com outras pessoas</strong>
-            <span>Entre para participar de clubes e publicar na comunidade.</span>
-            <Link className="pill-button pill-button--solid" to="/account">Entrar ou criar conta</Link>
-          </div>
-        )}
-        {user && !featured && clubs.items && (
-          <Link className="settings-group settings-row" to="/app/explore">
-            <span className="settings-row__icon"><Compass size={19} /></span>
-            <span className="settings-row__text"><strong>Explorar livros e clubes</strong><small>Encontre sua próxima leitura</small></span>
-          </Link>
-        )}
       </SheetBody>
       {menuBook && <BookActions book={menuBook} entry={reading[menuBook.id]} onClose={() => setMenu(null)} />}
     </div>

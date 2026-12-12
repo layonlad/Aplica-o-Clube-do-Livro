@@ -94,9 +94,6 @@ export function ClubsScreen() {
     <div className="clubs-screen">
       <Hero
         title="Clubes"
-        subtitle="Leia, discuta e compartilhe com pessoas que amam livros como você."
-        small
-        leading={<span className="hero-glyph" aria-hidden="true"><UsersRound size={28} /></span>}
         actions={<>
           <HeroIcon label={searching ? 'Fechar busca' : 'Buscar clubes'} expanded={searching} onClick={() => { setSearching(!searching); if (searching) setQuery(''); else requestAnimationFrame(() => searchInput.current?.focus()) }}>{searching ? <X size={21} /> : <Search size={21} strokeWidth={1.9} />}</HeroIcon>
           {verified ? <HeroIcon label="Criar clube" onClick={() => setCreating(true)} expanded={creating}><Plus size={22} strokeWidth={2} /></HeroIcon> : <HeroIcon label="Entre para criar um clube" to="/account"><Plus size={22} /></HeroIcon>}
@@ -113,7 +110,7 @@ export function ClubsScreen() {
         {verified && (
           <section aria-labelledby="clubs-mine">
             <SectionHead id="clubs-mine" title="Meus clubes" onLink={filteredMine.length > 2 ? () => setShowAll(!showAll) : undefined} linkLabel={showAll ? 'Mostrar menos' : `Ver todos (${filteredMine.length})`} />
-            {mine.items === null ? (
+            {mine.error ? <p role="alert" className="access-error">{mine.error}</p> : mine.items === null ? (
               <div className="h-scroll">{[0, 1].map((key) => <span key={key} className="skeleton" style={{ width: 168, height: 250, borderRadius: 16 }} aria-hidden="true" />)}</div>
             ) : filteredMine.length ? (
               <div className={showAll ? 'my-clubs-grid' : 'h-scroll'}>
@@ -181,7 +178,7 @@ export function ClubsScreen() {
                 </article>
               )
             })}
-            {!discover.page && [0, 1].map((key) => <span key={key} className="skeleton" style={{ height: 150, borderRadius: 16 }} aria-hidden="true" />)}
+            {!discover.page && !discover.error && [0, 1].map((key) => <span key={key} className="skeleton" style={{ height: 150, borderRadius: 16 }} aria-hidden="true" />)}
             {discover.page && !discoverItems.length && <p className="soft-empty">{query ? `Nenhum clube aberto com “${query}”.` : 'Nenhum outro clube aberto a novos leitores agora.'}</p>}
           </div>
           {verified && <p className="t-caption" style={{ marginTop: 12 }}>Tem um código de convite? <Link className="text-link" to="/invite">Usar código</Link></p>}

@@ -1,29 +1,14 @@
 import { LegalCheck } from '../legal/LegalAcceptanceScreen'
 import { LegalLinks } from '../legal/LegalPages'
 import { isStaging, version } from '../app/release'
-import { BookOpen } from 'lucide-react'
+import shelf from '../coral/shelf.svg'
 import { useState, type FormEvent } from 'react'
 import { createUserWithEmailAndPassword, GoogleAuthProvider, sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, updateProfile } from 'firebase/auth'
 import { Button } from '../components/ui'
 import { useAuth } from './AuthProvider'
 import { readableError } from './api'
-import { BowSticker, FlowerSticker, SparkleSticker, StarSticker } from '../components/Stickers'
 // Estilo do cartão de acesso: precisa vir no pacote inicial, porque ConnectedApp agora é carregado sob demanda.
 import '../connected/connected.css'
-
-/** Painel editorial da entrada: estante em lombadas e uma citação em domínio público. */
-function AccessArt() {
-  return <aside className="access-art" aria-hidden="true">
-    <StarSticker size={58} className="access-art__star access-art__star--1" />
-    <StarSticker size={38} tone="rosa" className="access-art__star access-art__star--2" />
-    <SparkleSticker size={30} className="access-art__star access-art__star--3" />
-    <div className="access-art__note card taped">
-      <BowSticker size={64} className="sticker-corner" />
-      <div className="access-art__shelf">{Array.from({ length: 11 }, (_, index) => <i key={index} />)}</div>
-      <blockquote>Ler é sonhar pela mão de outrem.<cite>Fernando Pessoa</cite></blockquote>
-    </div>
-  </aside>
-}
 
 export function AuthScreen() {
   const { auth } = useAuth()
@@ -58,13 +43,14 @@ export function AuthScreen() {
     catch (err) { setError(readableError(err)) }
     finally { setBusy(false) }
   }
-  return <main className="access-page access-page--split"><AccessArt /><section className="access-card">
-    <FlowerSticker size={44} className="sticker-corner" />
-    <span className="access-glyph" aria-hidden="true"><BookOpen size={28} /></span>
+  return <main className="access-page access-page--split"><section className="access-card">
+    <img src={shelf} className="access-shelf" alt="" width="100" height="85" />
     {isStaging && <p className="access-release">Staging · Versão {version}</p>}
     <h1>{mode === 'signup' ? 'Comece sua história' : mode === 'reset' ? 'Recuperar senha' : 'Bom ter você aqui'}</h1>
-    <p>Entre para sincronizar suas leituras, acessar seus clubes ou aceitar um convite.</p>
-    <LegalLinks newTab />
+    <p>{mode === 'reset' ? 'Informe o e-mail da sua conta para receber as instruções.' :
+      mode === 'signup' ? 'Crie sua conta para guardar suas leituras e participar dos clubes.' :
+      'Entre para acessar sua biblioteca e seus clubes.'}</p>
+    {mode === 'signup' && <LegalLinks newTab />}
     <form className="access-form" onSubmit={submit}>
       {mode === 'signup' && <label>Seu nome<input required maxLength={100} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} /></label>}
       <label>E-mail<input type="email" required maxLength={254} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
@@ -79,6 +65,7 @@ export function AuthScreen() {
       <Button variant="secondary" disabled={busy} onClick={google}>Continuar com Google</Button>}
       <Button variant="ghost" disabled={busy} onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setAccepted(false); setError(''); setMessage('') }}>{mode === 'signup' ? 'Já tenho uma conta' : 'Criar uma conta'}</Button>
       <Button variant="ghost" disabled={busy} onClick={() => { setMode(mode === 'reset' ? 'login' : 'reset'); setError(''); setMessage('') }}>{mode === 'reset' ? 'Voltar para entrar' : 'Esqueci minha senha'}</Button></div>
+    {mode !== 'signup' && <LegalLinks newTab />}
   </section></main>
 }
 

@@ -37,7 +37,8 @@ export function openBook(
 }
 
 /** Duração total (ms). Exportada para testes. */
-export const OPEN_DURATION = 1700
+export const OPEN_DURATION = 580
+const FADE_DURATION = 130
 
 export function BookOpenerLayer() {
   const [request, setRequest] = useState<Request | null>(null)
@@ -51,21 +52,22 @@ export function BookOpenerLayer() {
   }, [])
   useEffect(() => {
     if (!request || !book.current || !layer.current) return
+    const bounds = layer.current.getBoundingClientRect()
     const node = book.current
     const { rect } = request
     // Tamanho do livro no centro: o maior que cabe com folga, na proporção da capa.
-    const height = Math.min(window.innerHeight * 0.62, (window.innerWidth * 0.42) * 1.5)
+    const height = Math.min(bounds.height * 0.62, bounds.width * 0.63)
     const width = height / 1.5
-    const left = window.innerWidth / 2 - width / 2
-    const top = window.innerHeight / 2 - height / 2
+    const left = (bounds.width - width) / 2
+    const top = (bounds.height - height) / 2
     Object.assign(node.style, { width: `${width}px`, height: `${height}px`, left: `${left}px`, top: `${top}px` })
-    const from = `translate(${rect.left - left}px, ${rect.top - top}px) scale(${rect.width / width}, ${rect.height / height})`
+    const from = `translate(${rect.left - bounds.left - left}px, ${rect.top - bounds.top - top}px) scale(${rect.width / width}, ${rect.height / height})`
     // A página da direita precisa cobrir a tela: centraliza a página e amplia.
-    const cover = Math.max(window.innerWidth / width, window.innerHeight / height) * 1.08
+    const cover = Math.max(bounds.width / width, bounds.height / height) * 1.08
     const ease = 'cubic-bezier(0.45, 0, 0.15, 1)'
     const animations = [
       layer.current.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1 }], {
-        duration: OPEN_DURATION - 250,
+        duration: OPEN_DURATION - FADE_DURATION,
         fill: 'forwards',
       }),
       node.animate(
@@ -75,18 +77,18 @@ export function BookOpenerLayer() {
           { transform: 'translate(0, 0) scale(1)', offset: 0.6, easing: 'cubic-bezier(0.55, 0, 0.2, 1)' },
           { transform: `translate(0, 0) scale(${cover})`, offset: 1 },
         ],
-        { duration: OPEN_DURATION - 250, easing: 'linear', fill: 'forwards' },
+        { duration: OPEN_DURATION - FADE_DURATION, easing: 'linear', fill: 'forwards' },
       ),
       node.querySelector('.book-opener__cover')!.animate(
         [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-165deg)' }],
-        { duration: 650, delay: (OPEN_DURATION - 250) * 0.3, easing: ease, fill: 'both' },
+        { duration: 210, delay: (OPEN_DURATION - FADE_DURATION) * 0.3, easing: ease, fill: 'both' },
       ),
     ]
-    // Monta o leitor por baixo quando a página já cobre quase tudo.
-    const go = window.setTimeout(request.go, OPEN_DURATION - 450)
+    // Inicia a montagem do leitor enquanto a capa abre.
+    const go = window.setTimeout(request.go, 150)
     const fade = window.setTimeout(() => {
-      layer.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' })
-    }, OPEN_DURATION - 250)
+      layer.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_DURATION, fill: 'forwards' })
+    }, OPEN_DURATION - FADE_DURATION)
     const done = window.setTimeout(() => setRequest(null), OPEN_DURATION + 20)
     return () => {
       for (const animation of animations) animation.cancel()

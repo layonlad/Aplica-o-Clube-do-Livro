@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './book-opening.css'
 
 export const INTRO_KEY = 'clube-livro-intro-seen'
 
-type Variant = 'full' | 'lite' | 'still'
+type Variant = 'full' | 'lite'
 
 /** Decide se e como a abertura aparece. Exportado para testes. */
 export function introVariant(env: {
@@ -12,17 +12,13 @@ export function introVariant(env: {
   cores?: number
   saveData?: boolean
 }): Variant | null {
-  if (env.seen) return null
-  if (env.reducedMotion) return 'still'
+  if (env.seen || env.reducedMotion) return null
   if (env.saveData || (env.cores !== undefined && env.cores <= 2)) return 'lite'
   return 'full'
 }
 
-/**
- * Duração de cada variante (ms) até a interface ficar livre.
- * Fica abaixo de 5 s: movimento automático mais longo exigiria um controle de pausa (WCAG 2.2.2).
- */
-export const introDuration: Record<Variant, number> = { full: 4800, lite: 2800, still: 900 }
+// Mesma duração da saída em book-opening.css, com limite mesmo se o CSS não carregar.
+export const introDuration: Record<Variant, number> = { full: 1600, lite: 940 }
 
 /**
  * Quanto a página da direita precisa crescer para cobrir a tela inteira (com folga para as bordas).
@@ -49,58 +45,45 @@ function initialVariant(): Variant | null {
   }
 }
 
-/**
- * Abertura do app: um livro grande surge, abre a capa devagar, folheia algumas páginas, mostra o nome
- * do aplicativo e então a câmera entra na página até o papel tomar a tela inteira e virar o app.
- * Aparece uma vez por sessão do navegador, por cima do app (que carrega por baixo ao mesmo tempo),
- * e dura cerca de 4,8 s. Não tem botão de pular; Esc encerra para quem navega pelo teclado.
- * Só usa transform/opacity (CSS 3D).
- */
+/** Abertura única por sessão, dispensável por toque ou teclado. */
 export function BookOpening() {
   const [variant] = useState(initialVariant)
-  const [leaving, setLeaving] = useState(false)
   const [done, setDone] = useState(variant === null)
   const root = useRef<HTMLDivElement>(null)
   const book = useRef<HTMLDivElement>(null)
-
-  const finish = useCallback(() => {
-    setLeaving(true)
-    window.setTimeout(() => setDone(true), 320)
-  }, [])
 
   // Mede o livro antes do primeiro desenho para o zoom final cobrir exatamente esta tela.
   useLayoutEffect(() => {
     if (!variant || !root.current || !book.current) return
     const zoom = introZoom(
       { width: book.current.offsetWidth, height: book.current.offsetHeight },
-      { width: window.innerWidth, height: window.innerHeight },
+      { width: root.current.clientWidth, height: root.current.clientHeight },
     )
     root.current.style.setProperty('--zoom', String(zoom))
   }, [variant])
 
   useEffect(() => {
-    if (!variant) return
+    if (!variant || done) return
     try {
       sessionStorage.setItem(INTRO_KEY, '1')
     } catch {
       /* sem armazenamento: a abertura simplesmente não se repete nesta aba */
     }
-    const timer = window.setTimeout(() => setDone(true), introDuration[variant])
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') finish()
-    }
-    document.addEventListener('keydown', onKey)
+    const finish = () => setDone(true)
+    const timer = window.setTimeout(finish, introDuration[variant])
+    document.addEventListener('keydown', finish)
     return () => {
       window.clearTimeout(timer)
-      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('keydown', finish)
     }
-  }, [variant, finish])
+  }, [variant, done])
 
   if (done || !variant) return null
   return (
     <div
       ref={root}
-      className={`book-intro book-intro--${variant} ${leaving ? 'is-leaving' : ''}`}
+      className={`book-intro book-intro--${variant}`}
+      onClick={() => setDone(true)}
       aria-hidden="true"
       data-testid="book-intro"
     >
