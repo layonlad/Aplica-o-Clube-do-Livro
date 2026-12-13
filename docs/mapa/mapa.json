@@ -423,7 +423,7 @@
       "autor": "Codex",
       "titulo": "Acesso simplificado e navegação na candidata 1.8",
       "resumo": "A prévia local apresenta Google e e-mail sem formulário inicial; cadastro e recuperação permanecem no fluxo de e-mail. O último método é registrado somente após autenticação confirmada. O Perfil ganhou menu lateral, mantendo as abas, grades, botão flutuante e menus de três pontos. Entrada em claro/escuro e tamanhos pequenos testados. Nenhum deploy realizado.",
-      "pr": ""
+      "pr": "https://github.com/layonlad/Aplica-o-Clube-do-Livro/pull/73"
     },
     {
       "data": "2026-12-12",
