@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Ellipsis, Heart, MessageCircle, Settings } from 'lucide-react'
 import { HeroBell } from '../coral/kit'
+import { NavigationDrawer } from '../workspace/NavigationDrawer'
 import { ConnectionsSheet, CreateFab } from '../coral/ProfileExtras'
 import type { PostDto, PostMedia, Page } from '../../server/src/community-contracts'
 import { useAuth } from '../auth/AuthProvider'
@@ -343,6 +344,7 @@ export function SocialProfile({ profileId }: { profileId?: string } = {}) {
             {isSelf ? (
               <>
                 <HeroBell />
+                <NavigationDrawer />
                 <Link className="hero-icon" to="/app/ajustes" aria-label="Configurações">
                   <Settings size={20} />
                 </Link>

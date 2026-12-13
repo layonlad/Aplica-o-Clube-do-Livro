@@ -6,17 +6,18 @@
     "repositorio": "https://github.com/layonlad/Aplica-o-Clube-do-Livro"
   },
   "estado": {
-    "fase": "Versão 1.6 em produção e revisão visual 1.7 em Staging local",
+    "fase": "Versão 1.8 em Staging local; 1.7 em produção",
     "tom": "ok",
-    "resumo": "Os dois sites servem o commit 4510001. Proprietários e administradores podem excluir um clube após confirmar. Membros podem sair individualmente. Os documentos legais e o aceite versionado das contas novas seguem disponíveis.",
-    "proximoPasso": "Revisar a candidata 1.7 no localhost antes de autorizar a promoção. Permanecem pendentes a revisão contratual de transferência internacional e a validação do atendimento de privacidade.",
+    "resumo": "O commit a23adc0 permanece nos dois sites, na API e no executor de produção. A candidata 1.8 está somente no Staging local: acesso direto por Google ou e-mail, menu lateral no Perfil e tema do sistema na entrada. A navegação inferior, as grades, o botão flutuante e os menus de ações foram preservados.",
+    "proximoPasso": "O dono pode avaliar a candidata 1.8 no Staging local. A publicação exige pedido posterior. Permanecem pendentes a revisão contratual de transferência internacional, a validação do atendimento de privacidade e os testes em aparelhos físicos.",
     "pendencias": [
+      "Apple Sign-In não está configurado; não há botão Apple na candidata 1.8. Google no app nativo também aguarda implementação própria. O navegador usa o provedor Google já habilitado.",
       "Responsável e canal de privacidade informados e disponíveis no app. A política registra a revisão em andamento sobre transferência internacional. Validar a entrega e os prazos de atendimento, a retenção por categoria e o enquadramento de menores.",
       "Regras de cliente bloqueiam acesso direto ao Firestore do chat e Firebase Storage. Buckets de mídia e operações com bloqueio público. Falta testar recuperação de mídia e estabelecer descarte das cópias antigas.",
       "Chat habilitado no site e na API de produção. A validação com teclado virtual em aparelho físico permanece pendente.",
       "Integração Kindle publicada. O app prepara o arquivo autorizado e o leitor escolhe como transferir. Recebimento pela Amazon e menu nativo em aparelho físico aguardam teste. Progresso externo manual, histórico pessoal opcional e compartilhamento voluntário de reflexões.",
       "Notícias usam metadados do RSS e link original. A primeira coleta importou uma manchete real. Recomendações, filtros avançados e acompanhamento de assuntos têm rotas na API; faltam controles correspondentes nas telas.",
-      "GHSA-fc5q-39xc-vjpf em picomatch até 4.0.7, somente ferramentas de desenvolvimento, sem versão corrigida na verificação de 17/11/2026. Auditoria completa informativa e produção com bloqueio por severidade alta; não há correção aplicada à biblioteca.",
+      "A auditoria de produção retornou zero vulnerabilidades após a atualização do React Router e do driver WebSocket. Acompanhar os alertas das ferramentas de desenvolvimento, incluindo cross-spawn, tar e ws.",
       "Planos pagos: os limites de 50 (assinatura) e 100 (premium) EPUBs já estão em server/src/plans.ts; faltam a cobrança e o plano gravado na conta.",
       "Orçamento do projeto é de R$ 70/mês com alertas, sem corte automático de cobrança. Cloud SQL mínimo e instâncias Cloud Run limitadas; acompanhar uso antes de ampliar capacidade.",
       "Cloud Scheduler chama executor Cloud Run privado a cada quinze minutos; lote autenticado concluído com HTTP 200 e zero falhas. Recebimento push em aparelho físico ainda depende da escolha e permissão do usuário.",
@@ -41,7 +42,7 @@
       "id": "producao",
       "nome": "Produção",
       "url": "https://gen-lang-client-0194308411.web.app",
-      "versao": "Versão 1.6 · 4510001 publicado em 24/11/2026; 138 arquivos conferidos por SHA-256",
+      "versao": "Versão 1.7 · a23adc0 publicado em 12/12/2026 · 148 arquivos conferidos por SHA-256",
       "atualizacao": "Manual, com autorização do dono; merge não publica produção",
       "tom": "ok"
     },
@@ -49,7 +50,7 @@
       "id": "api-producao",
       "nome": "API de produção",
       "url": "https://clube-livro-api-34owu4acjq-uc.a.run.app/health",
-      "versao": "4510001 · API clube-livro-api-00012-67b e executor clube-notifications-00010-9t8 · migration 026 aplicada",
+      "versao": "a23adc0 · API clube-livro-api-00013-8dr e executor clube-notifications-00011-kwj · migration 026 mantida",
       "atualizacao": "Cloud Build e deploy manual pelo digest no Cloud Run; mínimo zero, máximo uma instância",
       "tom": "ok"
     },
@@ -57,8 +58,8 @@
       "id": "staging",
       "nome": "Staging (localhost)",
       "url": "http://localhost:5174",
-      "versao": "Candidata 1.7 com revisão do Início e da navegação. A central avançada segue no PR 62.",
-      "atualizacao": "Iniciar com npm run staging e testar antes da promoção aprovada",
+      "versao": "Candidata 1.8 · branch codex/login-navegacao-1-8 · somente local",
+      "atualizacao": "Executar npm run staging e conferir acesso e navegação; sem publicação em produção",
       "tom": "neutro"
     },
     {
@@ -89,7 +90,7 @@
       "id": "compatibilidade",
       "nome": "Endereço anterior em compatibilidade",
       "url": "https://project-acb850f4-4bb8-45de-a84.web.app",
-      "versao": "Versão 1.6 · 4510001 · mesmo frontend do site principal; 138 arquivos conferidos por SHA-256",
+      "versao": "Versão 1.7 · a23adc0 · os mesmos 148 arquivos do site principal conferidos por SHA-256",
       "atualizacao": "Manual junto ao site principal; sem API ou fila antiga ativa",
       "tom": "ok"
     }
@@ -156,7 +157,7 @@
         "Regras e permissões em execução",
         "Configuração privada no Secret Manager; identidade própria sem arquivo de chave"
       ],
-      "detalhe": "1 CPU/1 GiB, concorrência 2 e pool de 5 conexões, com mínimo zero e máximo uma instância. PR 69 4510001 publicado pelo digest c3977890. Valida autenticação, aceite das contas novas, privacidade, associação e papéis dos clubes. Proprietário e administrador podem excluir o clube. Cloud SQL autenticado, GCS privado por ADC e manutenção preservados; Render antigo suspenso.",
+      "detalhe": "1 CPU/1 GiB, concorrência 2 e pool de 5 conexões, com mínimo zero e máximo uma instância. PR 71 publicado pelo commit a23adc0 e digest f8036e9a. Valida autenticação, aceite das contas novas, privacidade, associação e papéis dos clubes. Proprietário e administrador podem excluir o clube. Cloud SQL autenticado, GCS privado por ADC e manutenção preservados; Render antigo suspenso.",
       "link": "https://clube-livro-api-34owu4acjq-uc.a.run.app/health"
     },
     {
@@ -417,6 +418,20 @@
     }
   ],
   "atualizacoes": [
+    {
+      "data": "2026-12-13",
+      "autor": "Codex",
+      "titulo": "Acesso simplificado e navegação na candidata 1.8",
+      "resumo": "A prévia local apresenta Google e e-mail sem formulário inicial; cadastro e recuperação permanecem no fluxo de e-mail. O último método é registrado somente após autenticação confirmada. O Perfil ganhou menu lateral, mantendo as abas, grades, botão flutuante e menus de três pontos. Entrada em claro/escuro e tamanhos pequenos testados. Nenhum deploy realizado.",
+      "pr": ""
+    },
+    {
+      "data": "2026-12-12",
+      "autor": "Codex",
+      "titulo": "Versão 1.7 publicada em produção",
+      "resumo": "O PR 71 foi incorporado em a23adc0 com o mesmo código validado em Staging. A API e o executor usam a mesma imagem, sem novas migrations ou permissões. Saúde do banco, exigência de login, origens dos sites e execução agendada verificadas. Os 148 arquivos de cada site conferem com o build por SHA-256. Chrome e WebKit abriram acesso, política e formulário sem erros no console.",
+      "pr": "https://github.com/layonlad/Aplica-o-Clube-do-Livro/pull/71"
+    },
     {
       "data": "2026-12-12",
       "autor": "Codex",

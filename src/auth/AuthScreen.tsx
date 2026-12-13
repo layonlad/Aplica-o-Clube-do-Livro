@@ -1,28 +1,43 @@
-import { LegalCheck } from '../legal/LegalAcceptanceScreen'
-import { LegalLinks } from '../legal/LegalPages'
-import { isStaging, version } from '../app/release'
-import shelf from '../coral/shelf.svg'
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowLeft, Mail } from 'lucide-react'
 import { createUserWithEmailAndPassword, GoogleAuthProvider, sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, updateProfile } from 'firebase/auth'
+import { LegalCheck } from '../legal/LegalAcceptanceScreen'
+import { isStaging, version } from '../app/release'
 import { Button } from '../components/ui'
+import shelf from '../coral/shelf.svg'
+import googleIcon from './google-g.svg'
+import { readLastMethod, saveLastMethod, type LoginMethod } from './last-method'
 import { useAuth } from './AuthProvider'
 import { readableError } from './api'
-// Estilo do cartão de acesso: precisa vir no pacote inicial, porque ConnectedApp agora é carregado sob demanda.
 import '../connected/connected.css'
+import './login.css'
+
+type Mode = 'choices' | 'email' | 'signup' | 'reset'
 
 export function AuthScreen() {
   const { auth } = useAuth()
   const [accepted, setAccepted] = useState(false)
-  const [mode, setMode] = useState<'login' | 'signup' | 'reset'>('login')
+  const [mode, setMode] = useState<Mode>('choices')
+  const [lastMethod, setLastMethod] = useState<LoginMethod | null>(readLastMethod)
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  // O provedor Google atual usa um pop-up na web. O app nativo ainda não tem esse fluxo.
+  const googleAvailable = import.meta.env.VITE_APP_NATIVE !== '1' && !!auth.app.options.authDomain && import.meta.env.VITE_GOOGLE_SIGNIN_ENABLED !== 'false'
+
+  function changeMode(next: Mode) {
+    setMode(next); setAccepted(false); setError(''); setMessage(''); setPassword('')
+  }
+  function remember(method: LoginMethod) {
+    saveLastMethod(method); setLastMethod(method)
+  }
   async function submit(event: FormEvent) {
     event.preventDefault()
-    if (mode === 'signup' && !accepted) return
+    if (busy || (mode === 'signup' && !accepted)) return
     setBusy(true); setError(''); setMessage('')
     try {
       if (mode === 'reset') {
@@ -30,43 +45,83 @@ export function AuthScreen() {
         setMessage('Se houver uma conta para esse e-mail, você receberá as instruções de recuperação.')
       } else if (mode === 'signup') {
         const { user } = await createUserWithEmailAndPassword(auth, email, password)
+        remember('email')
         await updateProfile(user, { displayName: name.trim() })
         await sendEmailVerification(user)
-      } else { await signInWithEmailAndPassword(auth, email, password) }
-    } catch (err) { setError(readableError(err)) }
-    finally { setBusy(false); setPassword('') }
+      } else if (mode === 'email') {
+        await signInWithEmailAndPassword(auth, email, password)
+        remember('email')
+      }
+    } catch (err) {
+      setError(readableError(err))
+    } finally {
+      setBusy(false); setPassword('')
+    }
   }
   async function google() {
-    if (mode === 'signup' && !accepted) { setError('Revise os documentos e marque a caixa de aceite.'); return }
+    if (busy) return
     setBusy(true); setError('')
-    try { await signInWithPopup(auth, new GoogleAuthProvider()) }
-    catch (err) { setError(readableError(err)) }
-    finally { setBusy(false) }
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider())
+      remember('google')
+    } catch (err) {
+      const code = (err as { code?: string })?.code
+      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') setError(readableError(err))
+    } finally {
+      setBusy(false)
+    }
   }
-  return <main className="access-page access-page--split"><section className="access-card">
-    <img src={shelf} className="access-shelf" alt="" width="100" height="85" />
-    {isStaging && <p className="access-release">Staging · Versão {version}</p>}
-    <h1>{mode === 'signup' ? 'Comece sua história' : mode === 'reset' ? 'Recuperar senha' : 'Bom ter você aqui'}</h1>
-    <p>{mode === 'reset' ? 'Informe o e-mail da sua conta para receber as instruções.' :
-      mode === 'signup' ? 'Crie sua conta para guardar suas leituras e participar dos clubes.' :
-      'Entre para acessar sua biblioteca e seus clubes.'}</p>
-    {mode === 'signup' && <LegalLinks newTab />}
-    <form className="access-form" onSubmit={submit}>
-      {mode === 'signup' && <label>Seu nome<input required maxLength={100} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} /></label>}
-      <label>E-mail<input type="email" required maxLength={254} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-      {mode !== 'reset' && <label>Senha<input type="password" required minLength={mode === 'signup' ? 12 : 1} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} /></label>}
-      {mode === 'signup' && <small>Use pelo menos 12 caracteres. Você precisará confirmar seu e-mail.</small>}
-      {mode === 'signup' && <LegalCheck checked={accepted} onChange={setAccepted} />}
-      {error && <p role="alert" className="access-error">{error}</p>}
-      {message && <p role="status">{message}</p>}
-      <Button disabled={busy} type="submit">{busy ? 'Aguarde…' : mode === 'signup' ? 'Criar conta' : mode === 'reset' ? 'Enviar instruções' : 'Entrar'}</Button>
-    </form>
-    <div className="access-actions">{import.meta.env.VITE_APP_NATIVE !== '1' &&
-      <Button variant="secondary" disabled={busy} onClick={google}>Continuar com Google</Button>}
-      <Button variant="ghost" disabled={busy} onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setAccepted(false); setError(''); setMessage('') }}>{mode === 'signup' ? 'Já tenho uma conta' : 'Criar uma conta'}</Button>
-      <Button variant="ghost" disabled={busy} onClick={() => { setMode(mode === 'reset' ? 'login' : 'reset'); setError(''); setMessage('') }}>{mode === 'reset' ? 'Voltar para entrar' : 'Esqueci minha senha'}</Button></div>
-    {mode !== 'signup' && <LegalLinks newTab />}
-  </section></main>
+
+  const title = mode === 'signup' ? 'Criar conta' : mode === 'reset' ? 'Recuperar senha' : 'Entre na sua conta'
+  return <main className="access-page access-page--entry">
+    <div className={`access-entry ${mode === 'choices' ? '' : 'access-entry--form'}`}>
+      <header className="access-entry__header">
+        {mode === 'choices'
+          ? <span className="access-entry__brand"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="38" height="38" /> Clube do Livro</span>
+          : <button className="access-entry__back" type="button" disabled={busy} onClick={() => changeMode(mode === 'email' ? 'choices' : 'email')}><ArrowLeft size={20} aria-hidden="true" /> Voltar</button>}
+        {isStaging && <span className="access-entry__release">Staging · {version}</span>}
+      </header>
+      <div className="access-entry__art" aria-hidden="true"><img src={shelf} alt="" width="230" height="195" /></div>
+      <section className="access-entry__content" aria-labelledby="access-title">
+        <h1 id="access-title">{title}</h1>
+        {mode === 'choices' ? <div className="access-entry__options">
+          {googleAvailable && <div className="access-entry__option">
+            <button className="access-entry__button access-entry__button--google" type="button" disabled={busy} aria-busy={busy} onClick={() => void google()}>
+              <img src={googleIcon} alt="" width="30" height="30" /><span>{busy ? 'Aguarde…' : 'Continuar com Google'}</span>
+            </button>
+            {lastMethod === 'google' && <small className="access-entry__last">Último método usado</small>}
+          </div>}
+          <div className="access-entry__option">
+            <button className="access-entry__button access-entry__button--email" type="button" disabled={busy} onClick={() => changeMode('email')}>
+              <Mail size={20} aria-hidden="true" /><span>Continuar com e-mail</span>
+            </button>
+            {lastMethod === 'email' && <small className="access-entry__last">Último método usado</small>}
+          </div>
+          {error && <p role="alert" className="access-error">{error}</p>}
+        </div> : <>
+          {mode === 'reset' && <p className="access-entry__hint">Vamos enviar as instruções para o e-mail da sua conta.</p>}
+          <form className="access-form access-entry__form" onSubmit={(event) => void submit(event)} aria-busy={busy}>
+            {mode === 'signup' && <label>Seu nome<input required maxLength={100} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} /></label>}
+            <label>E-mail<input type="email" required maxLength={254} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+            {mode !== 'reset' && <label>Senha<input type="password" required minLength={mode === 'signup' ? 12 : 1} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} /></label>}
+            {mode === 'signup' && <><small>Use pelo menos 12 caracteres. Você precisará confirmar seu e-mail.</small><LegalCheck checked={accepted} onChange={setAccepted} /></>}
+            {error && <p role="alert" className="access-error">{error}</p>}
+            {message && <p role="status" className="toast-status">{message}</p>}
+            <Button disabled={busy} type="submit">{busy ? 'Aguarde…' : mode === 'signup' ? 'Criar conta' : mode === 'reset' ? 'Enviar instruções' : 'Entrar'}</Button>
+          </form>
+          <div className="access-entry__text-actions">
+            {mode === 'email' && <><button type="button" disabled={busy} onClick={() => changeMode('reset')}>Esqueci minha senha</button><button type="button" disabled={busy} onClick={() => changeMode('signup')}>Criar uma conta</button></>}
+            {mode === 'signup' && <button type="button" disabled={busy} onClick={() => changeMode('email')}>Já tenho uma conta</button>}
+            {mode === 'reset' && <button type="button" disabled={busy} onClick={() => changeMode('email')}>Voltar para entrar</button>}
+          </div>
+        </>}
+      </section>
+      <footer className="access-entry__footer">
+        <Link to="/privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</Link>
+        <Link to="/termos" target="_blank" rel="noopener noreferrer">Termos de Uso</Link>
+      </footer>
+    </div>
+  </main>
 }
 
 export function VerifyEmailScreen() {

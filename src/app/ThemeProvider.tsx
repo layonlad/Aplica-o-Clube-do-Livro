@@ -76,7 +76,7 @@ export function ThemeProvider({ children, accountId }: { children: ReactNode; ac
   const appearanceKey = accountId ? `${APPEARANCE_KEY}:${accountId}` : APPEARANCE_KEY
   const [theme, setTheme] = useState<ThemeTokens>(() => connected ? defaultTheme : readStoredTheme())
   const [appearance, setAppearance] = useState<Appearance>(() =>
-    connected && !accountId ? defaultAppearance : readStoredAppearance(appearanceKey),
+    connected && !accountId ? { ...defaultAppearance, mode: 'system' } : readStoredAppearance(appearanceKey),
   )
   const [preview, setPreview] = useState<Appearance | null>(null)
 
