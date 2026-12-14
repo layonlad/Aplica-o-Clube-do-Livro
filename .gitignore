@@ -1,4 +1,5 @@
 node_modules/
+ios/App/App.xcodeproj/xcshareddata/xcschemes/NativeFlows-Local.xcscheme
 dist/
 coverage/
 *.tsbuildinfo

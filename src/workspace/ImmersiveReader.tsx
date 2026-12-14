@@ -1,5 +1,5 @@
 import { lockPageScroll } from '../components/scroll-lock'
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, BookOpen, Maximize, SlidersHorizontal, X } from 'lucide-react'
@@ -53,6 +53,10 @@ export function ImmersiveReader({
     [slot, setSlot] = useState<HTMLElement | null>(null)
   const root = useRef<HTMLDivElement>(null),
     acquired = useRef(false)
+  useLayoutEffect(() => {
+    // Native WebKit can change its visible viewport on focus without a visualViewport resize.
+    root.current?.style.setProperty('--immersive-height', `${Math.min(window.innerHeight, window.visualViewport?.height ?? window.innerHeight)}px`)
+  }, [controls, panel])
   useEffect(() => {
     const unlock = lockPageScroll()
     let live = true
@@ -60,11 +64,17 @@ export function ImmersiveReader({
     const resize = () => {
       root.current?.style.setProperty(
         '--immersive-height',
-        `${window.visualViewport?.height ?? window.innerHeight}px`,
+        `${Math.min(window.innerHeight, window.visualViewport?.height ?? window.innerHeight)}px`,
       )
     }
     resize()
-    window.visualViewport?.addEventListener('resize', resize)
+    let frame = requestAnimationFrame(resize)
+    const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(resize) }
+    window.addEventListener('resize', schedule)
+    window.addEventListener('focusin', schedule)
+    window.addEventListener('focusout', schedule)
+    window.visualViewport?.addEventListener('scroll', schedule)
+    window.visualViewport?.addEventListener('resize', schedule)
     // Native fullscreen is opportunistic; iOS and browsers without activation use the same viewport layout.
     if (!document.fullscreenElement)
       void document.documentElement
@@ -79,7 +89,12 @@ export function ImmersiveReader({
       live = false
       unlock()
       delete document.documentElement.dataset.readerFocus
-      window.visualViewport?.removeEventListener('resize', resize)
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('focusin', schedule)
+      window.removeEventListener('focusout', schedule)
+      window.visualViewport?.removeEventListener('scroll', schedule)
+      window.visualViewport?.removeEventListener('resize', schedule)
       if (acquired.current && document.fullscreenElement === document.documentElement)
         void document.exitFullscreen?.().catch(() => {})
     }

@@ -1,6 +1,7 @@
 import {decodeCursor,pageOf} from './pagination.js'
 import { assertCapability,can } from './permissions.js'
 import { createHash, randomBytes } from 'node:crypto'
+import { deletionFingerprint } from './account-deletion.js'
 import type { Pool, PoolClient } from 'pg'
 import type { Identity } from './auth.js'
 import type { Club, ClubDetails, CreatedInvite, Invite, Member, Session, UserProfile } from './contracts.js'
@@ -28,6 +29,8 @@ export class ClubService {
   constructor(private pool: Pool) {}
 
   async syncUser(identity: Identity): Promise<UserProfile> {
+    if ((await this.pool.query('SELECT 1 FROM deleted_auth_identities WHERE uid_hash=$1', [deletionFingerprint(identity.uid)])).rowCount)
+      throw new HttpError(401, 'INVALID_SESSION', 'Esta conta foi excluída.')
     const email = identity.email.toLowerCase()
     const name = (identity.name?.trim() || identity.email.split('@')[0]).slice(0, 100)
     const { rows } = await this.pool.query<UserProfile>(`

@@ -19,6 +19,8 @@
   box-shadow: none;
 }
 :root[data-reader-focus='true'] .reading-room.immersive-reader {
+  /* visualViewport may be shorter than 100dvh inside the native safe area. */
+  min-height: 0;
   padding-block: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-bottom));
 }
 .immersive-reader .epub-original {
@@ -70,7 +72,14 @@
   margin: 0;
   max-width: none;
 }
+/* Controls overlay the page: showing them must not repaginate the book. */
 .immersive-toolbar {
+  position: absolute;
+  z-index: 4;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(18px, env(safe-area-inset-left));
+  right: max(18px, env(safe-area-inset-right));
+  background: var(--reader-surface);
   display: flex;
   align-items: center;
   gap: 2px;
@@ -102,10 +111,15 @@
   flex-shrink: 0;
   font-size: 12px;
 }
-.immersive-reader .epub-page-controls {
-  position: static;
+:root[data-reader-focus='true'] .immersive-reader .epub-page-controls {
+  position: absolute;
+  z-index: 4;
+  left: max(18px, env(safe-area-inset-left));
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
   flex-shrink: 0;
-  margin-top: 8px;
+  margin-top: 0;
+  padding-bottom: 4px;
   font-size: 12px;
 }
 .reader-sheet {

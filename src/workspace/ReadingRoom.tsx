@@ -172,6 +172,7 @@ export function ReadingRoom() {
       length = book.content.length
     saveText(() => ({
       type: 'reading.update',
+      status: 'reading',
       id,
       page: next,
       locator: target.start,

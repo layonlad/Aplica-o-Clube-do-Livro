@@ -352,7 +352,8 @@ it('aplica a cota ao avatar e não reativa perfil suspenso', async () => {
     headers: headers('maria'),
     payload: { data: await photo() },
   })
-  expect(uploaded.statusCode, uploaded.body).toBe(201)
+  expect(uploaded.statusCode, uploaded.body).toBe(403)
+  expect(uploaded.json().error.code).toBe('ACCOUNT_SUSPENDED')
   const profile = (await app.inject({ url: '/v1/me/profile', headers: headers('maria') })).json()
   expect(profile.suspended).toBe(true)
   expect(profile.isPublic).toBe(false)
@@ -373,6 +374,7 @@ it('aplica a cota ao avatar e não reativa perfil suspenso', async () => {
       })
     ).statusCode,
   ).toBe(403)
+  await db.pool.query('UPDATE profiles SET suspended=false WHERE user_id=$1', [ids.maria])
   const quotaObjects = await db.pool.query(
     `INSERT INTO media_objects(owner_user_id,object_key,thumbnail_key,kind,mime_type,byte_size,thumbnail_size,width,height,state)
     SELECT $1,'quota-'||n,'quota-thumb-'||n,'image','image/webp',10000000,1,8,8,'active' FROM generate_series(1,5) n RETURNING id`,
@@ -396,6 +398,8 @@ it('aplica a cota ao avatar e não reativa perfil suspenso', async () => {
 })
 
 it('mostra a foto e o nome público atuais de quem gerou a notificação no clube', async () => {
+  // The previous suspension scenario must not leak into this notification scenario.
+  await db.pool.query('UPDATE profiles SET suspended=false WHERE user_id=$1', [(await app.inject({url:'/v1/me',headers:headers('maria')})).json<Session>().user.id])
   const {
     id: profileId,
     suspended,

@@ -4,7 +4,8 @@ try {
   console.log(JSON.stringify(result))
   if (
     ('failed' in result && result.failed) ||
-    ('temporaryPhotosFailed' in result && result.temporaryPhotosFailed)
+    ('temporaryPhotosFailed' in result && result.temporaryPhotosFailed) ||
+    ('accountDeletionsFailed' in result && result.accountDeletionsFailed)
   )
     process.exitCode = 1
 } catch {

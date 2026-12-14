@@ -1,3 +1,4 @@
+import { AccountDeletion } from './account-deletion.js'
 import {cleanupChatMetadata} from './maintenance.js'
 import { createHash, timingSafeEqual } from 'node:crypto'
 import type { FastifyInstance } from 'fastify'
@@ -28,14 +29,15 @@ export function registerPhotoMaintenance(
       )
         throw new HttpError(401, 'AUTH_REQUIRED', 'Acesso não autorizado.')
       if (!storage) throw new HttpError(503, 'STORAGE_UNAVAILABLE', 'Armazenamento indisponível.')
+      const accountDeletions = await new AccountDeletion(pool, storage).run()
       await cleanupChatMetadata(pool)
       const photos = await new PhotoUploads(pool, storage).cleanup(20)
-      if (!afterCleanup) return photos
+      if (!afterCleanup) return { ...photos, accountDeletions }
       try {
-        return { ...photos, literaryNews: await afterCleanup() }
+        return { ...photos, accountDeletions, literaryNews: await afterCleanup() }
       } catch {
         request.log.warn('Falha na atualização de metadados literários.')
-        return { ...photos, literaryNews: { inserted: 0, failedSources: 1, skipped: false } }
+        return { ...photos, accountDeletions, literaryNews: { inserted: 0, failedSources: 1, skipped: false } }
       }
     },
   )

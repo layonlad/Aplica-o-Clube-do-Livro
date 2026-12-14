@@ -10,3 +10,5 @@ export interface Invite {
 export interface CreatedInvite extends Invite { token: string }
 export interface ClubDetails { club: Club; members: Member[];membersNextCursor?:string|null;memberCount?:number }
 export interface ApiErrorBody { error: { code: string; message: string } }
+
+export interface AccountDeletionResult { status: 'accepted' }
