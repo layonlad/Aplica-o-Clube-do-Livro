@@ -2,7 +2,9 @@
 
 Produção migrada e verificada em **16/11/2026**, com autorização do dono, para o projeto Google/Firebase `gen-lang-client-0194308411`, nome de exibição **Projeto-clube-do-Livro**. O orçamento autorizado é de **R$ 70/mês**, com alertas; não é um corte automático de cobrança.
 
-Última atualização em **19/11/2026**. O PR 46 publicou a auditoria do backend e as correções de sincronização. Os dois sites servem o build do merge `4c7caf5`, com 106 arquivos verificados por SHA-256. A API e o executor usam a imagem deste mesmo commit. A publicação dispensou alterações no banco e nas permissões.
+Última atualização em **14/12/2026**. A versão **1.8**, merge `13fd732` do PR 74, está publicada nos dois sites. API e executor usam a mesma imagem pelo digest `sha256:d65d0c6ef9e5fb4121fc13c682087a16b9dd52dd351dedbdf6036fc47f27d850`. Backup anterior à publicação confirmado; migrations 027–032 e grants restritos aplicados.
+
+A publicação web não distribui o binário iOS. O PR 73 de redesenho do login permaneceu separado. Testes físicos, assinatura/identidade final, formulários das lojas e decisões jurídicas de retenção continuam pendentes.
 
 ## Endereços
 
@@ -17,19 +19,23 @@ O app conectado exige uma conta com e-mail confirmado. O acesso aos clubes depen
 
 | Recurso | Configuração |
 | --- | --- |
-| Frontend | Firebase Hosting nos dois endereços, merge `4c7caf5`, PR 46 |
+| Frontend | Firebase Hosting nos dois endereços, versão 1.8, merge `13fd732`, PR 74 |
 | Autenticação | Firebase Authentication, Google e e-mail/senha, UIDs e provedores preservados |
-| API | Cloud Run `clube-livro-api`, revisão `clube-livro-api-00007-kvd`, 1 CPU/1 GiB, mínimo zero, máximo uma instância, concorrência 2 |
+| API | Cloud Run `clube-livro-api`, revisão `clube-livro-api-00014-64t`, 1 CPU/1 GiB, mínimo zero, máximo uma instância, concorrência 2 |
 | Banco | Cloud SQL `clube-livro-postgres`, PostgreSQL 17, `db-f1-micro`, HDD 10 GiB, zona única, região `us-central1` |
 | Papéis SQL | `clube_migrator`, `clube_runtime` e `clube_notifications`, com grants versionados e sem superusuário/DDL no runtime |
 | Arquivos | Cloud Storage for Firebase, bucket padrão privado do projeto, acesso público impedido |
-| Executor | Cloud Run privado `clube-notifications`, revisão `clube-notifications-00006-cm2`, 1 CPU/512 MiB, mínimo zero, máximo uma instância |
+| Executor | Cloud Run privado `clube-notifications`, revisão `clube-notifications-00012-cpw`, 1 CPU/512 MiB, mínimo zero, máximo uma instância |
 | Agendamento | Cloud Scheduler, `7,22,37,52 * * * *`, UTC, OIDC e identidade exclusiva |
 | Configuração privada | Secret Manager, acessos separados por identidade; sem arquivos de chave de serviço |
 | Imagens | Cloud Build e Artifact Registry `us-central1/clube-livro`; imagem pelo digest conferido |
 | Recuperação | Sete backups Cloud SQL, exportações privadas da migração e origens anteriores preservadas |
 
-Imagem atual da API e do executor construída de `4c7caf508527a1cc92ce3b8f185cfa0fa9386829`, digest `sha256:6541555eaa707de608f079f0f4cc7cb0c3516227c6d6377c26ec2ad854d2fb11`. Passaram 270 testes locais, a validação em Chrome e WebKit e o CI do PR 46. As verificações da publicação cobriram saúde do banco, proteção de rotas privadas, origens de CORS, catálogo e notícias. O executor continuou inacessível sem autenticação.
+Imagem da API e do executor construída de `13fd732f55201875552382e7ea18869970fb2f25`. O CI da candidata passou com 156 testes frontend, 62 unitários API, 114 de integração PostgreSQL/Firestore e dois de Auth, além dos scripts, builds, imagem e auditoria.
+
+A validação de produção confirmou saúde 200, exclusão anônima 401, executor privado 403 e lote autenticado 200. Duas contas sintéticas exercitaram aceite 1.1, convite e clube privado, foto de perfil, denúncia de mídia, bloqueio, filtro textual, EPUB com capa, chat e exclusão. Dados pessoais, identidade Firebase, mensagens e objetos dessas contas foram removidos e o token antigo foi recusado. O runtime continua sem DELETE direto em usuários ou auditoria; a API recebeu um papel IAM dedicado contendo somente `firebaseauth.users.delete`, somado à leitura existente. As referências técnicas minimizadas e o marcador contra tokens antigos permanecem conforme o relatório de exclusão.
+
+Conferência no navegador: origem principal exibiu a revisão de termos da sessão já existente; compatibilidade abriu o login. Nenhum termo foi aceito pela conta real e não houve erros de console nas duas páginas.
 
 ## Verificações da migração anterior
 
