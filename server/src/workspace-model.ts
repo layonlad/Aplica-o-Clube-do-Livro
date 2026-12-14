@@ -91,7 +91,7 @@ export function applyWorkspaceAction(snapshot: WorkspaceSnapshot, action: Worksp
       if(action.status==='finished')next.percent=100
       else if(action.percent===100)next.status='finished'
       else if(action.status&&next.percent===100)next.percent=0
-      else if(action.percent!==undefined&&action.percent<100)next.status=action.percent>0?'reading':'want'
+      else if(!action.status&&action.percent!==undefined&&action.percent<100)next.status=action.percent>0?'reading':'want'
       next.revision=(previous.revision??0)+1
       next.finishedAt = next.percent === 100 ? previous.finishedAt ?? options.now : null
       reading[action.id] = next

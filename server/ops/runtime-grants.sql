@@ -39,4 +39,8 @@ REVOKE INSERT, UPDATE ON users FROM clube_runtime;
 GRANT SELECT, INSERT(firebase_uid,email,name), UPDATE(email,name,updated_at) ON users TO clube_runtime;
 REVOKE ALL ON legal_acceptances FROM clube_runtime;
 GRANT SELECT, INSERT(user_id,terms_version,privacy_version) ON legal_acceptances TO clube_runtime;
+REVOKE ALL ON account_deletions,deleted_auth_identities FROM clube_runtime;
+GRANT SELECT,UPDATE,DELETE ON account_deletions TO clube_runtime;
+GRANT SELECT ON deleted_auth_identities TO clube_runtime;
+GRANT EXECUTE ON FUNCTION erase_account(uuid,text,text,boolean) TO clube_runtime;
 COMMIT;

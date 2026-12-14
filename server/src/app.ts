@@ -1,3 +1,5 @@
+import { AccountDeletion, type DeletionServices } from './account-deletion.js'
+import { assertAllowedContent } from './content-filter.js'
 import { LegalAcceptance, legalAcceptanceRoute } from './legal-acceptance.js'
 import {registerChat} from './chat/routes.js'
 import { registerReadingIntegrations } from './reading-integrations/routes.js'
@@ -33,7 +35,7 @@ import { searchCatalog, type CatalogEntry } from './catalog.js'
 import { PrivateFiles } from './private-files.js'
 import type { PrivateStorage } from './private-storage.js'
 
-declare module 'fastify' { interface FastifyRequest { user: UserProfile } }
+declare module 'fastify' { interface FastifyRequest { user: UserProfile; identity: import("./auth.js").Identity } }
 
 const clubParams = z.object({ clubId: z.uuid() })
 const createClubInput = z.object({
@@ -48,7 +50,7 @@ const inviteInput = z.object({
   expiresInDays: z.number().int().min(1).max(30).default(7),
 }).strict().refine((data) => !data.email || data.maxUses === 1, 'Convites por e-mail devem ter um único uso.')
 
-export async function buildApp(options: { pool: Pool; verifyToken: VerifyToken; origin: string; additionalOrigins?:string[]; logger?: boolean; rateMax?: number;catalogSearch?:(query:string)=>Promise<CatalogEntry[]>;storage?:PrivateStorage;moderatorUids?:string[];pushPublicKey?:string;photoCleanupToken?:string;literaryNewsSync?:boolean;afterSocialMutation?:()=>void; requireLegalAcceptance?:boolean }) {
+export async function buildApp(options: { pool: Pool; verifyToken: VerifyToken; origin: string; additionalOrigins?:string[]; logger?: boolean; rateMax?: number;catalogSearch?:(query:string)=>Promise<CatalogEntry[]>;storage?:PrivateStorage;moderatorUids?:string[];pushPublicKey?:string;photoCleanupToken?:string;literaryNewsSync?:boolean;afterSocialMutation?:()=>void; requireLegalAcceptance?:boolean; deletionServices?:DeletionServices }) {
   const app = Fastify({
     logger: options.logger ? { redact: ['req.headers.authorization', 'req.body', 'res.headers'] } : false,
     logController: new LogController({ disableRequestLogging: true }),
@@ -56,6 +58,7 @@ export async function buildApp(options: { pool: Pool; verifyToken: VerifyToken; 
     requestTimeout: 15000,
     trustProxy: false,
   })
+  const deletion = new AccountDeletion(options.pool, options.storage, options.deletionServices)
   const legal = new LegalAcceptance(options.pool)
   const service = new ClubService(options.pool)
   const workspace = new WorkspaceService(options.pool)
@@ -71,8 +74,19 @@ export async function buildApp(options: { pool: Pool; verifyToken: VerifyToken; 
     reply.header('Cache-Control', 'no-store')
     reply.header('Vary', 'Origin, Authorization')
   })
+  app.addHook('preValidation', async request => {
+    if (request.method !== 'POST') return
+    const route = request.routeOptions.url ?? ''
+    if (/\/(posts|comments|topics|replies|chat|photos)(\/|$)/.test(route) && !route.endsWith('/action'))
+      assertAllowedContent(request.body)
+    if (route.endsWith('/workspace')) {
+      const action = (request.body as { action?: { type?: string } } | null)?.action
+      if (action?.type === 'topic.add' || action?.type === 'topic.reply') assertAllowedContent(action)
+    }
+  })
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof HttpError) return reply.code(error.statusCode).send({ error: { code: error.code, message: error.message } })
+    if ((error as {code?:string}).code === '28000') return reply.code(401).send({error:{code:'INVALID_SESSION',message:'Esta conta foi excluída. Entre novamente para continuar.'}})
     if (error instanceof ZodError) return reply.code(400).send({ error: { code: 'VALIDATION_ERROR', message: 'Confira os campos informados.' } })
     const status = (error as { statusCode?: number }).statusCode
     if (status && status >= 400 && status < 500) {
@@ -100,9 +114,11 @@ export async function buildApp(options: { pool: Pool; verifyToken: VerifyToken; 
       if (!match || match[1].length > 8192) throw new HttpError(401, 'AUTH_REQUIRED', 'Entre na sua conta para continuar.')
       const identity = await options.verifyToken(match[1])
       if (identity.uid === editorialFirebaseUid) throw new HttpError(401, 'AUTH_REQUIRED', 'Entre na sua conta para continuar.')
-      if (!identity.emailVerified || !identity.email) throw new HttpError(403, 'EMAIL_NOT_VERIFIED', 'Confirme seu e-mail para acessar o clube.')
+      const deletingAccount = request.method === 'POST' && request.routeOptions.url === '/v1/me/account-deletion'
+      if (!identity.email || !identity.emailVerified && !deletingAccount) throw new HttpError(403, 'EMAIL_NOT_VERIFIED', 'Confirme seu e-mail para acessar o clube.')
+      request.identity = identity
       request.user = await service.syncUser(identity)
-      const recordingAcceptance = request.method === 'POST' && request.routeOptions.url === legalAcceptanceRoute
+      const recordingAcceptance = request.method === 'POST' && [legalAcceptanceRoute, '/v1/me/account-deletion'].includes(request.routeOptions.url ?? '')
       if (options.requireLegalAcceptance && !recordingAcceptance) await legal.require(request.user.id)
     }
   const optionalAuth = async (request: import('fastify').FastifyRequest) => { if (request.headers.authorization) await authenticate(request) }
@@ -110,6 +126,16 @@ export async function buildApp(options: { pool: Pool; verifyToken: VerifyToken; 
   await registerLiteraryReads(app, options.pool, optionalAuth)
   await app.register(async (api) => {
     api.addHook('onRequest',authenticate)
+    api.addHook('preValidation',async request=>{
+      const route = request.routeOptions.url ?? ''
+      const publishing = request.method === 'POST' && (/\/(posts|comments|topics|replies|chat|photos|media)(\/|$)/.test(route) && !route.endsWith('/action') || ['/v1/me/avatar','/v1/me/cover'].includes(route) || route.endsWith('/workspace') && ['topic.add','topic.reply'].includes((request.body as {action?:{type?:string}} | null)?.action?.type ?? ''))
+      if (publishing && (await options.pool.query('SELECT 1 FROM profiles WHERE user_id=$1 AND suspended',[request.user.id])).rowCount)
+        throw new HttpError(403, 'ACCOUNT_SUSPENDED', 'Sua conta está suspensa para publicações. Entre em contato com a moderação.')
+    })
+    api.post('/me/account-deletion', { config: { rateLimit: { max: 3, timeWindow: '1 minute', hook: 'preHandler', keyGenerator: request => request.user.id } } }, async (request, reply) => {
+      z.object({ confirm: z.literal('EXCLUIR') }).strict().parse(request.body)
+      return reply.code(202).send(await deletion.request(request.user.id, request.identity.uid, request.identity.authTime))
+    })
     api.post('/me/legal-acceptance', request => legal.record(request.user.id, request.body))
     registerReadingIntegrations(api, options.pool, files)
     await registerPublicMutations(api,options.pool,options.storage,options.moderatorUids)

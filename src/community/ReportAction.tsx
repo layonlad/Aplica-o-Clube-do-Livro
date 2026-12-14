@@ -6,7 +6,7 @@ export function ReportAction({
   kind,
   id,
 }: {
-  kind: 'post' | 'comment' | 'profile' | 'topic' | 'reply'
+  kind: 'post' | 'comment' | 'profile' | 'topic' | 'reply' | 'media'
   id: string
 }) {
   const { user } = useAuth(),

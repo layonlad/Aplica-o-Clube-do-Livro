@@ -1,3 +1,4 @@
+import { AccountDeletionSection } from '../account/AccountDeletionSection'
 import { useState, type FormEvent } from 'react'
 import { Button } from '../components/ui'
 import { useAuth } from '../auth/AuthProvider'
@@ -43,5 +44,6 @@ export function LegalAcceptanceScreen() {
       <Button type="submit" disabled={busy}>Confirmar e continuar</Button>
     </form>
     <Button variant="ghost" disabled={busy} onClick={() => void signOut().catch(err => setError(readableError(err)))}>Sair da conta</Button>
+    <details><summary>Não quero continuar: excluir conta</summary><AccountDeletionSection /></details>
   </section></main>
 }

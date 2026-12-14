@@ -1,3 +1,4 @@
+import { MediaService } from './media-service.js'
 import type { Pool, PoolClient } from 'pg'
 import type { UserProfile } from './contracts.js'
 import { transaction } from './database.js'
@@ -6,7 +7,7 @@ import { can } from './permissions.js'
 import { decodeCursor, pageOf } from './pagination.js'
 import { notBlocked, publicMissing, visiblePublicPost, visibleProfile } from './public-policy.js'
 import { HttpError } from './errors.js'
-export type ReportKind = 'post' | 'comment' | 'profile' | 'topic' | 'reply'
+export type ReportKind = 'post' | 'comment' | 'profile' | 'topic' | 'reply' | 'media'
 export class ModerationService {
   constructor(
     private pool: Pool,
@@ -42,7 +43,10 @@ export class ModerationService {
   report(user: UserProfile, kind: ReportKind, id: string, reason: string) {
     return transaction(this.pool, async (client) => {
       let clubId: string | null = null
-      if (kind === 'profile') {
+      if (kind === 'media') {
+        const file = await new MediaService(this.pool).accessible(user.id, id, false, client)
+        clubId = file.club_id
+      } else if (kind === 'profile') {
         if (
           !(
             await client.query(
@@ -129,6 +133,8 @@ export class ModerationService {
       if (locked.status !== 'pending')
         throw new HttpError(409, 'REPORT_REVIEWED', 'Esta denúncia já foi analisada.')
       if (decision === 'removed') {
+        if (report.target_kind === 'media')
+          await client.query("UPDATE media_objects SET state='deleted',deleted_at=COALESCE(deleted_at,now()),purge_after=now() WHERE id=$1 AND state='active'", [report.target_id])
         if (report.target_kind === 'profile')
           await client.query(
             'UPDATE profiles SET is_public=false,suspended=true,version=version+1,updated_at=now() WHERE user_id=$1',

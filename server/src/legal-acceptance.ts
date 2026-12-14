@@ -17,7 +17,7 @@ export class LegalAcceptance {
 
   async require(userId: string) {
     const result = await this.pool.query<{ allowed: boolean }>(
-      `SELECT NOT u.legal_review_required OR EXISTS (
+      `SELECT EXISTS (
         SELECT 1 FROM legal_acceptances a
         WHERE a.user_id=u.id AND a.terms_version=$2 AND a.privacy_version=$3
       ) AS allowed FROM users u WHERE u.id=$1`,

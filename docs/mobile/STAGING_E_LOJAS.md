@@ -1,10 +1,35 @@
 # Staging móvel e distribuição
 
+## Auditoria iOS — candidata 1.8 em Staging local
+
+A branch `codex/conformidade-ios` parte de `a23adc0` e está no PR 74. O PR 73 de login continua independente. Nenhuma operação em produção foi feita nesta auditoria; produção permanece em 1.7.
+
+```sh
+ALLOW_NATIVE_STAGING_ORIGINS=true npm run staging
+# Em outro terminal:
+npm run mobile:local
+npm run qa:ios:seed
+CLUBE_QA_SIMULATOR=<UUID-do-simulador-isolado> npm run qa:ios
+npm run qa:ios:cleanup
+```
+
+Use um simulador exclusivo. O roteiro cria identidades fictícias no Auth Emulator, EPUB com capa e texto próprios, uma publicação, um clube e mensagens. Credenciais ficam em `.local-data/qa-ios.json`, com acesso privado, nunca em argumento de comando ou esquema compartilhado no Git. O executor gera um esquema local ignorado e o remove ao terminar. A limpeza usa somente essas identidades e confere Auth, banco, mensagens e objetos privados. O retorno do Browser remoto exige a conferência manual documentada no relatório; o caso é explicitamente ignorado pelo XCTest padrão, sem contar como aprovação automatizada.
+
+O build local aceita somente localhost/127.0.0.1 e projeto demo de Staging. O build HTTPS mantém suas restrições. Ambos geram `dist-mobile/index.html` e licenças; o pacote nativo não contém service workers de navegador. Para instalar manualmente, compile `ios/App/App.xcodeproj`, esquema App, Debug, destino do simulador escolhido; use `xcrun simctl install <UUID> <App.app>` e `xcrun simctl launch <UUID> br.com.clubedolivro.preview`.
+
+Firebase nativo usa persistência local sem resolver de popup e apresenta recuperação após o tempo limite de inicialização. Documentos legais abrem em painel, links externos usam Browser, exportações usam Cache e a folha nativa de compartilhamento. Preferências de navegador/push web ficam ocultas. A abertura tem logo e cores adaptativas. O SceneDelegate cria uma única janela; o storyboard não instancia uma segunda ponte.
+
+Exclusão e moderação foram implementadas e ensaiadas com banco descartável. Veja [comportamento, limites e preparação de publicação](EXCLUSAO_E_MODERACAO.md). As migrations novas e os grants ainda não foram aplicados em produção. A referência de evidências e os resultados nativos estão em [relatório de conclusão](RELATORIO_CONCLUSAO_IOS.md).
+
+Debug e Release sem assinatura compilam com Xcode 27.2/iOS 27.2. Release aqui é uma verificação de compilação, usando os assets do ensaio local; não é um archive pronto para a loja. Manifesto, localização e permissões foram conferidos no binário. O app declara nome, e-mail, fotos/vídeos, conteúdo do usuário, ID e interação para funcionamento. Conferir o inventário final e os SDKs antes de preencher App Privacy.
+
+Bundle ID definitivo, assinatura/equipe Apple, App Privacy, classificação etária, conta de revisão, operação de atendimento em 24 horas e decisões de retenção continuam com o proprietário. Aparelhos físicos, VoiceOver completo e recebimento no Kindle real exigem validação própria. Push nativo e compras digitais não foram implementados nesta candidata.
+
 A web usa React, Vite, React Router e Firebase Auth. Capacitor reutiliza o build e embute os arquivos no binário. Os projetos incluem o ícone atual, tela de abertura, áreas seguras, botão Voltar no Android, compartilhamento nativo de links e recepção de links HTTPS permitidos. O identificador `br.com.clubedolivro.preview` destina-se a ensaios internos. A escolha do nome comercial e dos identificadores finais cabe ao proprietário.
 
 ## Rodar o build de ensaio
 
-1. Separe Firebase Auth, API, PostgreSQL e bucket de staging. Habilite e-mail e senha, confirmação e recuperação nesse Firebase. Use contas sintéticas. Configure a API de staging com `NODE_ENV=development` e `ALLOW_NATIVE_STAGING_ORIGINS=true` para as origens exatas `capacitor://localhost` e `https://localhost`. O servidor continua exigindo sessão válida. Para testar upload direto, ajuste também o CORS do bucket privado de staging para os aplicativos nativos e a origem web utilizada.
+1. O Staging deste projeto é exclusivamente local. Use a sequência `staging` e `mobile:local` acima: Auth Emulator, Firestore Emulator, PostgreSQL e arquivos privados locais, sem dados de produção. As origens nativas são liberadas somente com `ALLOW_NATIVE_STAGING_ORIGINS=true`; a API continua exigindo autenticação. A alternativa HTTPS abaixo serve apenas para preparar um binário de distribuição futuro, após definição do proprietário; não exige criar outro ambiente agora.
 2. Use Node 24 e rode `npm ci`. Crie `.env.mobile.local` ignorado pelo Git. O build exige HTTPS, domínio Firebase do próprio projeto e recusa os projetos e endereços conhecidos de produção. Os valores abaixo são exemplos reservados.
 
    ```dotenv
@@ -26,14 +51,14 @@ Em 18/11/2026, o Google Play exige target API 36 para novos apps e atualizaçõe
 | Item | Situação | Caminho de validação |
 | --- | --- | --- |
 | Projetos Android e iOS, ícone, splash, versões iniciais, áreas seguras | Implementado | Build web conectado e `cap sync` rodaram. Testar binários e safe areas com teclado na WebView de ambos. |
-| React, EPUB, contas e caches privados | Testado na web | Chrome e WebKit emulados. Repetir login, upload, seleção de arquivo, download, 15 gestos, retorno de capítulo, rotação, retomada e logout em iPhone, iPad e Android físicos. |
-| Identidade comercial, assinatura, TestFlight e AAB | Bloqueado | Xcode completo e Android SDK ausentes neste ambiente. Certificados, Apple Developer e Play Console dependem das contas do proprietário. |
-| Compartilhamento e navegação nativa | Implementado | Testar compartilhamento do link com receptor sem permissão e botão Voltar no Android. Instalar associações de domínio e testar abertura fria e quente. Exportação de arquivos para Files/Downloads, compartilhamento nativo de arquivos e retomada após matar o app ainda requerem ensaio. |
-| Login nativo | Pendente | O build de staging oferece e-mail/senha. Google nativo e meio equivalente que permita ocultar o e-mail exigem integração e configuração de provedores. O Google web é um fluxo separado. |
+| React, EPUB, contas e caches privados | Web e simulador iOS | Ensaios locais e evidências no relatório. Repetir em iPhone, iPad e Android físicos, incluindo seleção de texto, arquivo EPUB pelo app Arquivos e teclado. |
+| Identidade comercial, assinatura, TestFlight e AAB | Bloqueado | Xcode 27.2 e runtime iOS 27.2 disponíveis. Certificados, Apple Developer, ferramentas Android e Play Console precisam de conferência antes da distribuição. |
+| Compartilhamento e navegação nativa | Implementado | Testar compartilhamento do link com receptor sem permissão e botão Voltar no Android. Instalar associações de domínio e testar abertura fria e quente. Backup salvo em Arquivos e persistência após terminar/reabrir o app conferidos no simulador. Receptores externos, links associados e Android físico permanecem pendentes. |
+| Login nativo | E-mail/senha testado no simulador | Sessão persistente, recuperação, documentos no cadastro e exclusão. Google e Apple nativos não estão implementados e não são exibidos; integração e configuração de provedores são uma etapa própria. O Google web permanece separado. |
 | Push nativo | Pendente | O push do navegador usa Service Worker e VAPID. Preparar APNs e FCM nativo com permissões no momento oportuno, credenciais de staging e testes de recebimento. |
 | Uso offline | Pendente | EPUB local já usa IndexedDB. Rotas privadas dependem da sessão e da API. Sem persistência offline de feeds privados ou cache público de conteúdo. |
-| Exclusão de conta e dados | Pendente | Implementar solicitação autenticada no app, remoção ou anonimização de dados vinculados, revogação Firebase, retenção documentada e URL externa de solicitação para o Play Console. Definir retenções com o dono antes de automatizar exclusões. |
-| Moderação e termos | Parcial | Denúncia, bloqueio de usuários e moderação existem na web. Faltam termos aceitos antes do primeiro upload, política de conteúdo, contato publicado, atendimento a denúncias, método de filtragem e validação em aparelhos. |
+| Exclusão de conta e dados | Implementado em Staging | Reautenticação, confirmação exata, remoção de dados, fila externa, proteção contra tokens antigos e transferência/encerramento de clubes. Revisar retenção e URL de solicitação da loja antes da produção. |
+| Moderação e termos | Ampliado em Staging | Termos 1.1 com novo aceite, filtro básico, denúncia de mídia, bloqueio em menus e suspensão para novas publicações. A operação humana precisa acompanhar o prazo de atendimento. |
 | Privacidade, Data safety, App Privacy e idade | Pendente | Inventariar conta, perfis, posts, fotos, clubes, anotações e EPUB privado, progresso e preferências, endpoints de push e diagnósticos. Confirmar coleta, finalidade, compartilhamento, retenção e exclusão. Publicar política de privacidade em URL estável, revisar manifests de privacidade dos SDKs e preencher formulários e classificação indicativa. |
 | Prova de utilidade nativa e acesso para revisão | Pendente | Demonstrar leitor, importação, compartilhamento pelo sistema e experiência com teclado. Preparar conta de revisão, clube sintético com convite, instruções de acesso e screenshots de aparelhos. |
 | Compras digitais | Não aplicável a este build | Planos e cobrança não estão implementados. Avaliar StoreKit e Google Play Billing quando houver oferta comercial. |

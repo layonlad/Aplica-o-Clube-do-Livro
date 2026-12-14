@@ -283,7 +283,7 @@ it('exige a credencial de manutenção e não entrega chaves de arquivos ao exec
     headers: { authorization: 'Bearer ' + 'a'.repeat(43) },
   })
   expect(allowed.statusCode, allowed.body).toBe(200)
-  expect(Object.keys(allowed.json()).sort()).toEqual(['failed', 'purged'])
+  expect(Object.keys(allowed.json()).sort()).toEqual(['accountDeletions', 'failed', 'purged'])
 })
 it('usa os novos fluxos com a matriz exata do papel de runtime', async () => {
   const { Pool } = await import('pg'),

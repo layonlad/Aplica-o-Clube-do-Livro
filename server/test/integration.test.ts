@@ -409,7 +409,8 @@ it('registra o aceite legal versionado somente para o titular autenticado e pres
       method: 'POST', url: '/v1/me/legal-acceptance', headers: headers(uid), payload,
     })
     await db.pool.query('UPDATE users SET legal_review_required=false WHERE id=$1', [owner.user.id])
-    expect((await review.inject({ url: '/v1/me', headers: headers() })).statusCode).toBe(200)
+    expect((await review.inject({ url: '/v1/me', headers: headers() })).statusCode).toBe(428)
+    expect((await accept('owner')).statusCode).toBe(200)
     const newUser = 'new-legal-reader'
     const before = await review.inject({ url: '/v1/me', headers: headers(newUser) })
     expect(before.statusCode).toBe(428)

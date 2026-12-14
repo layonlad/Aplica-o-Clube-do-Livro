@@ -20,13 +20,21 @@ export interface ProfileInput {
   version: number
 }
 const fields = `user_id AS id,handle,display_name AS "displayName",bio,genres,is_public AS "isPublic",show_library AS "showLibrary",show_stats AS "showStats",show_clubs AS "showClubs",goal,avatar_id AS "avatarId",cover_id AS "coverId",version,suspended`
+function initialHandle(user: UserProfile) {
+  const base = user.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 18) || 'leitor'
+  return base + '_' + user.id.replaceAll('-', '').slice(0, 10)
+}
 export class ProfileService {
   constructor(private pool: Pool) {}
   mine(user: UserProfile) {
     return transaction(this.pool, async (client) => {
       await client.query(
         'INSERT INTO profiles(user_id,handle,display_name) VALUES($1,$2,$3) ON CONFLICT(user_id) DO NOTHING',
-        [user.id, 'leitor_' + user.id.replaceAll('-', '').slice(0, 20), 'Leitor'],
+        [user.id, initialHandle(user), user.name.slice(0, 100) || 'Leitor'],
+      )
+      await client.query(
+        "UPDATE profiles SET display_name=$2,handle=$3,version=version+1 WHERE user_id=$1 AND display_name='Leitor' AND handle=$4 AND $2<>'Leitor'",
+        [user.id, user.name.slice(0, 100), initialHandle(user), 'leitor_' + user.id.replaceAll('-', '').slice(0, 20)],
       )
       return (await client.query(`SELECT ${fields} FROM profiles WHERE user_id=$1`, [user.id]))
         .rows[0]
@@ -124,7 +132,7 @@ export class ProfileService {
     return transaction(this.pool, async (client) => {
       await client.query(
         'INSERT INTO profiles(user_id,handle,display_name) VALUES($1,$2,$3) ON CONFLICT(user_id) DO NOTHING',
-        [user.id, 'leitor_' + user.id.replaceAll('-', '').slice(0, 20), 'Leitor'],
+        [user.id, initialHandle(user), user.name.slice(0, 100) || 'Leitor'],
       )
       const {
         rows: [profile],

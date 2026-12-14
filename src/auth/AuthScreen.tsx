@@ -1,8 +1,10 @@
+import { useLocation } from 'react-router-dom'
+import { AccountDeletionSection } from '../account/AccountDeletionSection'
 import { LegalCheck } from '../legal/LegalAcceptanceScreen'
 import { LegalLinks } from '../legal/LegalPages'
 import { isStaging, version } from '../app/release'
 import shelf from '../coral/shelf.svg'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { createUserWithEmailAndPassword, GoogleAuthProvider, sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, updateProfile } from 'firebase/auth'
 import { Button } from '../components/ui'
 import { useAuth } from './AuthProvider'
@@ -12,6 +14,7 @@ import '../connected/connected.css'
 
 export function AuthScreen() {
   const { auth } = useAuth()
+  const deleted = (useLocation().state as { accountDeleted?: boolean } | null)?.accountDeleted === true
   const [accepted, setAccepted] = useState(false)
   const [mode, setMode] = useState<'login' | 'signup' | 'reset'>('login')
   const [email, setEmail] = useState('')
@@ -20,13 +23,25 @@ export function AuthScreen() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  useEffect(() => {
+    let accepted = deleted
+    try {
+      accepted ||= !!sessionStorage.getItem('clube-livro-account-deleted')
+      sessionStorage.removeItem('clube-livro-account-deleted')
+    } catch { /* A blocked storage must not prevent the login screen from opening. */ }
+    if (accepted) setMessage('Sua conta foi excluída. A limpeza dos arquivos está em andamento.')
+  }, [deleted])
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (mode === 'signup' && !accepted) return
     setBusy(true); setError(''); setMessage('')
     try {
       if (mode === 'reset') {
-        await sendPasswordResetEmail(auth, email)
+        try { await sendPasswordResetEmail(auth, email) }
+        catch (error) {
+          // Keep the same response when enumeration protection is unavailable (including emulators).
+          if ((error as { code?: string }).code !== 'auth/user-not-found') throw error
+        }
         setMessage('Se houver uma conta para esse e-mail, você receberá as instruções de recuperação.')
       } else if (mode === 'signup') {
         const { user } = await createUserWithEmailAndPassword(auth, email, password)
@@ -96,5 +111,5 @@ export function VerifyEmailScreen() {
       <Button disabled={busy} onClick={() => verify(false)}>Já confirmei meu e-mail</Button>
       <Button disabled={busy} variant="secondary" onClick={() => verify(true)}>Reenviar confirmação</Button>
       <Button disabled={busy} variant="ghost" onClick={() => { void signOut().catch((err) => setMessage(readableError(err))) }}>Usar outra conta</Button>
-    </div></section></main>
+    </div><details><summary>Cancelar cadastro e excluir conta</summary><AccountDeletionSection /></details></section></main>
 }

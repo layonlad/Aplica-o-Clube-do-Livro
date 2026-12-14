@@ -366,7 +366,7 @@ export async function registerPublicMutations(
     async (request, reply) => {
       const input = z
         .object({
-          kind: z.enum(['post', 'comment', 'profile', 'topic', 'reply']),
+          kind: z.enum(['post', 'comment', 'profile', 'topic', 'reply', 'media']),
           targetId: z.uuid(),
           reason: z.string().trim().min(5).max(1000),
         })

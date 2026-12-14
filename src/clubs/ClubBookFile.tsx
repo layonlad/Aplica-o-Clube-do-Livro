@@ -1,3 +1,4 @@
+import { saveOrShareFile } from '../mobile/save-file'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { apiRequest, readableError } from '../auth/api'
@@ -83,12 +84,7 @@ export function ClubBookFile({ clubId, bookId }: { clubId: string; bookId: strin
           },
         )
       if (!response.ok) throw Error('Este EPUB não está disponível para sua conta.')
-      const href = URL.createObjectURL(await response.blob()),
-        link = document.createElement('a')
-      link.href = href
-      link.download = file.filename
-      link.click()
-      setTimeout(() => URL.revokeObjectURL(href), 1000)
+      await saveOrShareFile(await response.blob(), file.filename)
     } catch (err) {
       setError((err as Error).message)
     } finally {

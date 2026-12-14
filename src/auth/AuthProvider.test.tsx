@@ -33,7 +33,16 @@ beforeEach(() => {
   firebase.signOut.mockReset().mockImplementation(async () => notify(null))
   vi.mocked(apiRequest).mockReset().mockResolvedValue({})
 })
-afterEach(() => vi.clearAllMocks())
+afterEach(() => { vi.clearAllMocks(); vi.useRealTimers() })
+
+it('mostra erro quando a restauração Firebase não responde', async () => {
+  vi.useFakeTimers()
+  open()
+  await act(async () => vi.advanceTimersByTime(12000))
+  expect(screen.getByRole('status')).toHaveTextContent('error')
+  await act(async () => notify(null))
+  expect(screen.getByRole('status')).toHaveTextContent('signed-out')
+})
 
 it('espera a identidade e a API antes de expor a conta e ignora a validação atrasada da outra conta', async () => {
   const a = account('a'), b = account('b')

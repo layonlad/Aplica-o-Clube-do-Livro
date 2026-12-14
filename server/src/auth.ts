@@ -3,7 +3,7 @@ import { getAuth } from 'firebase-admin/auth'
 import { HttpError } from './errors.js'
 import { verifyCurrentAccount } from './auth-account.js'
 
-export interface Identity { uid: string; email: string; emailVerified: boolean; name?: string }
+export interface Identity { uid: string; email: string; emailVerified: boolean; name?: string; authTime?: number }
 export type VerifyToken = (token: string) => Promise<Identity>
 
 export function createFirebaseVerifier(projectId: string, webApiKey?: string): VerifyToken {
@@ -15,7 +15,7 @@ export function createFirebaseVerifier(projectId: string, webApiKey?: string): V
       // ADC mode delegates the same checks to Admin SDK.
       const claims = await auth.verifyIdToken(token, !webApiKey)
       const emailVerified = webApiKey ? await verifyCurrentAccount(token, claims, webApiKey) : claims.email_verified === true
-      return { uid: claims.uid, email: claims.email ?? '', emailVerified, name: typeof claims.name === 'string' ? claims.name : undefined }
+      return { authTime: claims.auth_time, uid: claims.uid, email: claims.email ?? '', emailVerified, name: typeof claims.name === 'string' ? claims.name : undefined }
     } catch (error) {
       if (error instanceof HttpError) throw error
       const code = (error as { code?: string }).code ?? ''

@@ -1,3 +1,4 @@
+import { ExternalLink as NativeExternalLink } from '../mobile/ExternalLink'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, BadgeCheck, BookOpen, BookPlus, ChevronDown, ChevronRight, ExternalLink, Search, ShieldCheck, X } from 'lucide-react'
@@ -228,15 +229,15 @@ export function FreeBookDetails({ book, onClose }: { book: FreeBook; onClose: ()
             <span>Entre para guardar e ler<small>O livro fica na sua conta</small></span>
           </button>
         ) : null}
-        <a href={book.source.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+        <NativeExternalLink href={book.source.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
           <span className="action-menu__icon"><ExternalLink size={19} /></span>
           <span>Ver em {book.source.name}<small>Abre o site da fonte</small></span>
-        </a>
+        </NativeExternalLink>
         {book.license?.url && (
-          <a href={book.license.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+          <NativeExternalLink href={book.license.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
             <span className="action-menu__icon"><ShieldCheck size={19} /></span>
             <span>Ler a licença</span>
-          </a>
+          </NativeExternalLink>
         )}
       </div>
     </Sheet>
