@@ -6,12 +6,12 @@
     "repositorio": "https://github.com/layonlad/Aplica-o-Clube-do-Livro"
   },
   "estado": {
-    "fase": "Auditoria iOS e exclusão de conta em Staging local",
+    "fase": "Versão 1.8 publicada em produção",
     "tom": "ok",
-    "resumo": "Produção permanece na versão 1.7, commit a23adc0. A candidata 1.8 do PR 74 implementa exclusão da conta, amplia a moderação e corrige integrações nativas, sem publicação ou alteração dos serviços em produção.",
-    "proximoPasso": "Revisar o PR 74 e a candidata 1.8 em localhost; confirmar retenção, atendimento e testes em aparelhos físicos antes de promover ou distribuir.",
+    "resumo": "Versão web 1.8 publicada nos dois sites Firebase pelo merge 13fd732 do PR 74. API e executor atualizados pelo mesmo digest, migrations 027–032 e grants restritos aplicados após backup. Exclusão de conta, moderação e leitor validados com dados sintéticos removidos.",
+    "proximoPasso": "Testar a versão web 1.8; novas mudanças começam em Staging local. Distribuição nativa depende de aparelhos físicos, assinatura, identidade final e formulários das lojas. Revisar retenção e atendimento.",
     "pendencias": [
-      "Candidata iOS do PR 74: exclusão de conta, denúncia de mídia, bloqueio em menus, filtro textual e novo aceite implementados. Builds, testes e ensaio nativo locais documentados. Revisão do proprietário e validação em aparelhos físicos precedem distribuição.",
+      "PR 74 publicado como versão web 1.8: exclusão de conta, denúncia de mídia, bloqueio, filtro textual e Termos 1.1 validados em produção. A candidata nativa continua aguardando aparelhos físicos, assinatura e preparação das lojas; PR 73 de login não foi incluído.",
       "Responsável e canal de privacidade informados e disponíveis no app. A política registra a revisão em andamento sobre transferência internacional. Validar a entrega e os prazos de atendimento, a retenção por categoria e o enquadramento de menores.",
       "Regras de cliente bloqueiam acesso direto ao Firestore do chat e Firebase Storage. Buckets de mídia e operações com bloqueio público. Falta testar recuperação de mídia e estabelecer descarte das cópias antigas.",
       "Chat habilitado no site e na API de produção. A validação com teclado virtual em aparelho físico permanece pendente.",
@@ -23,7 +23,7 @@
       "Cloud Scheduler chama executor Cloud Run privado a cada quinze minutos; lote autenticado concluído com HTTP 200 e zero falhas. Recebimento push em aparelho físico ainda depende da escolha e permissão do usuário.",
       "Upload geral confirmado anteriormente pelo dono. PR 25 validou compartilhamento da capa; PR 27 validou foto de perfil e EPUB com capa em produção, somente com dados sintéticos removidos ao final.",
       "EPUB com fontes ofuscadas é aceito; texto ou imagens realmente criptografados exigem edição legível da loja/editora. Sem capa raster compatível, permanece uma ilustração de reserva.",
-      "Exclusão de conta implementada na candidata: dados pessoais e conteúdo autoral removidos, identidade e arquivos com fila de nova tentativa. Permanecem referências técnicas minimizadas e marcador contra tokens antigos. Retenção jurídica e ciclo de backups aguardam revisão do proprietário antes da produção.",
+      "Exclusão de conta publicada na versão 1.8: dados pessoais e conteúdo autoral removidos, identidade e arquivos com fila de nova tentativa. Permanecem referências técnicas minimizadas e marcador contra tokens antigos. Categorias e prazos jurídicos, ciclo de backups e reaplicação de exclusões em restaurações continuam em revisão do proprietário.",
       "Leitor de tela e aparelhos físicos pendentes. PRs 35/36: seis telas em nove larguras no Chrome e três no WebKit; claro, escuro e movimento reduzido conferidos. Produção confirmou recusa, seguidores, aparência e catálogo, além do EPUB; contas e arquivo sintéticos removidos. Ensaios anteriores de login, foto, anotação e pesquisa permanecem registrados no PR 34.",
       "O modo conectado não oferece cache offline por service worker. Backups do banco são gerenciados; arquivos novos não têm cópia periódica independente. As origens antigas preservam a fotografia da migração, sem gravações posteriores.",
       "Identidade Coral vigente no app conectado. Auditoria do PR 36 corrigiu fonte, proporções, contraste e navegação; cinco referências disponíveis, sem imagem de Perfil. Fotos de clubes ausentes usam arte de reserva; não há cadastro de autores. Aparelhos físicos permanecem pendentes."
@@ -42,7 +42,7 @@
       "id": "producao",
       "nome": "Produção",
       "url": "https://gen-lang-client-0194308411.web.app",
-      "versao": "Versão 1.7 · a23adc0 publicado em 12/12/2026 · 148 arquivos conferidos por SHA-256",
+      "versao": "Versão 1.8 · 13fd732 publicado em 14/12/2026 · build idêntico nos dois sites",
       "atualizacao": "Manual, com autorização do dono; merge não publica produção",
       "tom": "ok"
     },
@@ -50,7 +50,7 @@
       "id": "api-producao",
       "nome": "API de produção",
       "url": "https://clube-livro-api-34owu4acjq-uc.a.run.app/health",
-      "versao": "a23adc0 · API clube-livro-api-00013-8dr e executor clube-notifications-00011-kwj · migration 026 mantida",
+      "versao": "13fd732 · API clube-livro-api-00014-64t e executor clube-notifications-00012-cpw · migrations até 032",
       "atualizacao": "Cloud Build e deploy manual pelo digest no Cloud Run; mínimo zero, máximo uma instância",
       "tom": "ok"
     },
@@ -58,7 +58,7 @@
       "id": "staging",
       "nome": "Staging (localhost)",
       "url": "http://localhost:5174",
-      "versao": "Candidata 1.8 · PR 74 · auditoria iOS e exclusão de conta · somente local",
+      "versao": "1.8 aprovada e promovida · ensaio em localhost · sem infraestrutura de Staging na nuvem",
       "atualizacao": "Iniciar com npm run staging e testar antes da promoção aprovada",
       "tom": "neutro"
     },
@@ -90,7 +90,7 @@
       "id": "compatibilidade",
       "nome": "Endereço anterior em compatibilidade",
       "url": "https://project-acb850f4-4bb8-45de-a84.web.app",
-      "versao": "Versão 1.7 · a23adc0 · os mesmos 148 arquivos do site principal conferidos por SHA-256",
+      "versao": "Versão 1.8 · 13fd732 publicado em 14/12/2026 · build idêntico nos dois sites",
       "atualizacao": "Manual junto ao site principal; sem API ou fila antiga ativa",
       "tom": "ok"
     }
@@ -150,7 +150,7 @@
         "Login com Google",
         "Estado de confirmação e revogação da conta"
       ],
-      "detalhe": "Google e e-mail/senha habilitados. Contas importadas com UIDs, provedores e hashes preservados; novo login pode ser necessário. API usa ADC e verifica identidade, revogação e desativação sem chave privada. Cadastros na origem antiga foram desabilitados; contas reais não foram excluídas. PRs 31/33: cliente com persistência local em IndexedDB/localStorage e fallback de sessão; fechamento completo e reabertura do navegador validados. Identidade, provedores e permissões de backend preservados. A candidata remove a identidade após confirmação recente; falhas externas permanecem em fila privada para nova tentativa. Nada aplicado em produção nesta auditoria.",
+      "detalhe": "Google e e-mail/senha habilitados. Contas importadas com UIDs, provedores e hashes preservados; novo login pode ser necessário. API usa ADC e verifica identidade, revogação e desativação sem chave privada. Cadastros na origem antiga foram desabilitados; contas reais não foram excluídas. PRs 31/33: cliente com persistência local em IndexedDB/localStorage e fallback de sessão; fechamento completo e reabertura do navegador validados. Identidade, provedores e permissões de backend preservados. Versão 1.8 remove a identidade após confirmação recente; falhas externas permanecem em fila privada para nova tentativa. A API ganhou somente a permissão adicional de excluir identidades, por papel dedicado; demais acessos preservados.",
       "link": "https://console.firebase.google.com/project/gen-lang-client-0194308411/authentication"
     },
     {
@@ -164,7 +164,7 @@
         "Regras e permissões em execução",
         "Configuração privada no Secret Manager; identidade própria sem arquivo de chave"
       ],
-      "detalhe": "1 CPU/1 GiB, concorrência 2 e pool de 5 conexões, com mínimo zero e máximo uma instância. PR 71 publicado pelo commit a23adc0 e digest f8036e9a. Valida autenticação, aceite das contas novas, privacidade, associação e papéis dos clubes. Proprietário e administrador podem excluir o clube. Cloud SQL autenticado, GCS privado por ADC e manutenção preservados; Render antigo suspenso.",
+      "detalhe": "1 CPU/1 GiB, concorrência 2 e pool de 5 conexões, com mínimo zero e máximo uma instância. PR 74 publicado pelo merge 13fd732 e digest d65d0c6e. Valida autenticação, aceite vigente das contas, privacidade, associação e papéis dos clubes. Proprietário e administrador podem excluir o clube. Cloud SQL autenticado, GCS privado por ADC e manutenção preservados; Render antigo suspenso.",
       "link": "https://clube-livro-api-34owu4acjq-uc.a.run.app/health"
     },
     {
@@ -182,7 +182,7 @@
         "Notificações, denúncias e moderação",
         "Histórico de auditoria, aceites de convites e comprovantes de aceite legal"
       ],
-      "detalhe": "Região us-central1. As migrations 025 e 026 foram aplicadas após backups privados. O papel da API registra aceites e pode marcar um clube como excluído. A exclusão revoga os vínculos e convites, preservando os registros históricos. Conector autenticado, backups gerenciados, proteção contra exclusão e crescimento automático de disco desligado. A fotografia da migração original permanece como recuperação histórica.",
+      "detalhe": "Região us-central1. Migrations até 032 aplicadas, com backup privado antes da versão 1.8. O papel da API registra aceites, marca clubes excluídos e executa a função restrita de exclusão de conta; continua sem DELETE direto em usuários ou auditoria. A exclusão revoga os vínculos e convites, preservando os registros históricos. Conector autenticado, backups gerenciados, proteção contra exclusão e crescimento automático de disco desligado. A fotografia da migração original permanece como recuperação histórica.",
       "link": "https://console.cloud.google.com/sql/instances/clube-livro-postgres/overview?project=gen-lang-client-0194308411"
     },
     {
@@ -243,7 +243,7 @@
         "Fila e tentativas no PostgreSQL",
         "Configuração privada no Secret Manager; identidade SQL própria"
       ],
-      "detalhe": "Scheduler a cada quinze minutos com OIDC e audiência exata; IAM privado e validação de identidade na aplicação. Produção 1.7 em a23adc0: executor clube-notifications-00011-kwj, conforme o ambiente registrado; limites, segredos e agendamento preservados. Grants existentes apenas para metadados de privacidade e relações aprovadas, sem textos ou leitura de solicitações. Execução agendada observada anteriormente com HTTP 200 e zero falhas; chamada anônima negada com 403. Push físico continua pendente. A candidata também verifica e repete a limpeza de contas excluídas pela manutenção privada existente, sinalizando falhas no lote.",
+      "detalhe": "Scheduler a cada quinze minutos com OIDC e audiência exata; IAM privado e validação de identidade na aplicação. Produção 1.8 em 13fd732: executor clube-notifications-00012-cpw, conforme o ambiente registrado; limites, segredos e agendamento preservados. Grants existentes apenas para metadados de privacidade e relações aprovadas, sem textos ou leitura de solicitações. Execução agendada observada anteriormente com HTTP 200 e zero falhas; chamada anônima negada com 403. Push físico continua pendente. A manutenção privada também verifica e repete a limpeza de contas excluídas pela manutenção privada existente, sinalizando falhas no lote.",
       "link": "https://console.cloud.google.com/cloudscheduler?project=gen-lang-client-0194308411"
     },
     {
@@ -266,7 +266,7 @@
     {
       "de": "api",
       "para": "chat-firestore",
-      "texto": "conexão do chat em validação local"
+      "texto": "acesso privado ao chat por identidade restrita ao banco dedicado"
     },
     {
       "de": "pessoa",
@@ -333,14 +333,14 @@
     {
       "o_que": "Solicitações de exclusão de conta e prevenção de recriação por sessão antiga",
       "onde": "banco",
-      "privacidade": "Na candidata: fila privada até concluir remoção da identidade, mensagens e objetos; referências técnicas sem nome ou contato e hash do identificador de autenticação para rejeitar sessões antigas. Revisão de retenção permanece necessária.",
+      "privacidade": "Na produção 1.8: fila privada até concluir remoção da identidade, mensagens e objetos; referências técnicas sem nome ou contato e hash do identificador de autenticação para rejeitar sessões antigas. Revisão de retenção permanece necessária.",
       "copia": "Backups têm ciclo independente. Uma restauração precisa reaplicar as exclusões concluídas."
     },
     {
       "o_que": "Registro versionado de aceite dos termos e ciência da política",
       "onde": "banco",
-      "privacidade": "Identificador interno da conta, versões e horário. A candidata pede novo aceite para os Termos atualizados e permite excluir a conta sem aceitá-los.",
-      "copia": "Backups do PostgreSQL. A exclusão da candidata remove os aceites da conta; retenções especiais dependem de definição do proprietário."
+      "privacidade": "Identificador interno da conta, versões e horário. A versão 1.8 pede novo aceite para os Termos atualizados e permite excluir a conta sem aceitá-los.",
+      "copia": "Backups do PostgreSQL. A exclusão da versão 1.8 remove os aceites da conta; retenções especiais dependem de definição do proprietário."
     },
     {
       "o_que": "Mensagens rápidas dos clubes",
@@ -710,6 +710,13 @@
     }
   ],
   "atualizacoes": [
+    {
+      "data": "2026-12-14",
+      "autor": "Codex",
+      "titulo": "Produção 1.8 — exclusão, moderação e leitor",
+      "resumo": "Com autorização do dono, PR 74 mesclado em 13fd732. Backup confirmado, migrations 027–032 e grants restritos aplicados; API e executor publicados pelo digest d65d0c6e antes dos dois sites. Saúde e autenticação conferidas. Duas contas sintéticas testaram aceite, convite privado, foto, denúncia, bloqueio, filtro, EPUB com capa, chat e exclusão; identidade, dados pessoais, mensagens e objetos removidos, token antigo recusado. Navegador sem erros de console. PR 73 preservado; distribuição nativa e revisão de retenção continuam pendentes.",
+      "pr": "https://github.com/layonlad/Aplica-o-Clube-do-Livro/pull/74"
+    },
     {
       "data": "2026-12-14",
       "autor": "Codex",
