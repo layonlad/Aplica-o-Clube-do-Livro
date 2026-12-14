@@ -357,3 +357,5 @@
 @media (prefers-reduced-motion: reduce) { .text-page { transform: none !important; } }
 .text-page, .text-scroll-viewport { scrollbar-width: none; }
 .text-page::-webkit-scrollbar, .text-scroll-viewport::-webkit-scrollbar { display: none; }
+
+.text-page-status, .text-chapter-nav { padding-bottom: max(8px, env(safe-area-inset-bottom)); }

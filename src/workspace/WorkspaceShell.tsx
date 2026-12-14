@@ -146,6 +146,10 @@ export function WorkspaceShell() {
         {nav.map(({ to, name, icon: Icon, match, className }) => {
           const active = match(pathname)
           return <Link key={to} to={to} className={`${className} ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined} onPointerEnter={() => preloadTab(to)} onPointerDown={() => preloadTab(to)} onFocus={() => preloadTab(to)} onClick={() => {
+            if (pathname === to) {
+              mainRef.current?.scrollTo({ top: 0 })
+              window.scrollTo({ top: 0 })
+            }
             if (pathname !== to) tabPressed.current = performance.now()
             if (to === '/app' && !personal && active) setScope('personal')
           }}>

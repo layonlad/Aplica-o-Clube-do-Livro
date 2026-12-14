@@ -134,6 +134,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [auth, signOut, validate])
 
+  useEffect(() => {
+    if (session.status !== 'initializing') return
+    const timer = window.setTimeout(() => {
+      ++ticket.current
+      validating.current = null
+      update({ status: 'error', user: null, operation: 'validate', message: 'Não foi possível verificar sua sessão. Tente novamente.' })
+    }, 12000)
+    return () => window.clearTimeout(timer)
+  }, [session, update])
+
+  useEffect(() => {
+    if (import.meta.env.VITE_APP_NATIVE === '1' && (!auth || session.status !== 'initializing'))
+      void import('@capacitor/splash-screen').then(({ SplashScreen }) => SplashScreen.hide()).catch(() => {})
+  }, [auth, session.status])
+
   if (!auth) return <main className="access-page"><h1>Acesso indisponível</h1><p role="alert">{setup.error}</p></main>
   return <Context.Provider value={{
     ...session,

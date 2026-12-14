@@ -1,3 +1,4 @@
+import { ExternalLink as NativeExternalLink } from '../mobile/ExternalLink'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ExternalLink, Newspaper, Send } from 'lucide-react'
@@ -105,7 +106,7 @@ function NewsCard({ item, featured = false, label }: { item: NewsItem; featured?
   }
   return (
     <article className={`news-card ${featured ? 'news-card--lead' : ''}`}>
-      <a className="news-card__link" href={item.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+      <NativeExternalLink className="news-card__link" href={item.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
         {item.image ? (
           <img className="news-card__image" src={item.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.hidden = true }} />
         ) : featured ? <span className="news-card__image news-card__image--empty" aria-hidden="true"><Newspaper size={30} /></span> : null}
@@ -115,7 +116,7 @@ function NewsCard({ item, featured = false, label }: { item: NewsItem; featured?
           {item.summary && <span className="news-card__summary">{item.summary}</span>}
           <span className="news-card__meta">{item.source.name} · <time dateTime={item.publishedAt}>{ago(item.publishedAt)}</time><ExternalLink size={13} aria-hidden="true" /></span>
         </span>
-      </a>
+      </NativeExternalLink>
       <button type="button" className="news-card__share" aria-label={copied ? 'Link copiado' : `Compartilhar “${item.title}”`} onClick={() => void share()}>
         <Send size={16} aria-hidden="true" />
       </button>

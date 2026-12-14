@@ -147,7 +147,7 @@ export function ImmersiveReader({
                     <BookOpen size={17} aria-hidden="true" /> {mode.label}
                   </button>
                 )}
-                <button
+                {import.meta.env.VITE_APP_NATIVE !== '1' && <button
                   type="button"
                   className="button button--ghost"
                   onClick={() => {
@@ -163,7 +163,7 @@ export function ImmersiveReader({
                   }}
                 >
                   <Maximize size={17} aria-hidden="true" /> Tela cheia do navegador
-                </button>
+                </button>}
                 {fullscreenError && <small role="status">{fullscreenError}</small>}
               </div>
             )}

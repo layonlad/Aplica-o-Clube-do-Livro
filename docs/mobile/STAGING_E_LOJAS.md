@@ -1,5 +1,25 @@
 # Staging móvel e distribuição
 
+## Auditoria iOS em desenvolvimento — 13/12/2026
+
+A branch codex/conformidade-ios parte de a23adc0. O PR 73 continua independente. As correções ainda exigem concluir o roteiro integral.
+
+Para o ensaio local, execute ALLOW_NATIVE_STAGING_ORIGINS=true npm run staging e, em outro terminal, npm run mobile:local. Depois compile o projeto ios/App/App.xcodeproj com o esquema App, configuração Debug, SDK iphonesimulator e destino iPhone 17. Instale com xcrun simctl install booted e abra br.com.clubedolivro.preview.
+
+O build local usa apenas localhost e 127.0.0.1. O build mobile:build conserva a exigência de HTTPS e recusa os projetos de produção. Ambos geram index.html e licenças em dist-mobile.
+
+Debug e Release sem assinatura compilaram. O CORS local confirmou capacitor://localhost. A instalação limpa abriu o login no simulador. Manifesto e permissões foram encontrados no binário Release. Uma sessão sintética anterior mostrou erro de validação antes da reinstalação de ensaio. A retomada autenticada ainda precisa ser validada.
+
+Permanecem em andamento a exclusão integral de conta, ampliação da moderação, splash visual, esquema compartilhado, variantes do ícone e roteiro completo no simulador. Dynamic Type, safe areas, links e compartilhamento receberam código, mas ainda precisam do ensaio nativo integral.
+
+O manifesto declara nome, e-mail, fotos/vídeos, conteúdo do usuário, ID e interação para funcionamento do app. Conferir o inventário final e os SDKs antes de preencher App Privacy.
+
+### Proposta de exclusão para revisão do proprietário
+
+Remover os dados pessoais, arquivos e conteúdo pessoal da conta. Transferir clubes ao administrador ativo mais antigo, encerrando os que não possuam administrador. Apagar o texto das mensagens do chat. Conservar somente registros necessários a obrigações identificadas. Prazos e base de conservação de aceite, denúncias e auditoria ainda precisam de definição antes da ativação da exclusão automática. Esta proposta ainda não foi publicada.
+
+Bundle ID definitivo, equipe Apple, App Privacy, classificação etária, conta de revisão e decisão sobre push nativo continuam pendentes.
+
 A web usa React, Vite, React Router e Firebase Auth. Capacitor reutiliza o build e embute os arquivos no binário. Os projetos incluem o ícone atual, tela de abertura, áreas seguras, botão Voltar no Android, compartilhamento nativo de links e recepção de links HTTPS permitidos. O identificador `br.com.clubedolivro.preview` destina-se a ensaios internos. A escolha do nome comercial e dos identificadores finais cabe ao proprietário.
 
 ## Rodar o build de ensaio

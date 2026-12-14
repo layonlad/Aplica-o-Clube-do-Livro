@@ -193,7 +193,7 @@
 .epub-page-controls { position:sticky; bottom:84px; z-index:2; display:grid; grid-template-columns:1fr auto 1fr; gap:4px; align-items:center; background:var(--reader-surface); color:inherit; border-block:1px solid #98867555; padding:4px; font-size:.75rem; }
 .epub-page-controls>.button { color:inherit; font-size:.75rem; box-shadow:none; padding:8px; min-height:44px; }
 .epub-page-controls>span { text-align:center; }
-:root[data-reader-focus='true'] .epub-page-controls { bottom:max(8px,env(safe-area-inset-bottom)); }
+:root[data-reader-focus='true'] .epub-page-controls { bottom:0; padding-bottom:max(8px,env(safe-area-inset-bottom)); }
 /* sempre (layout mobile forçado; antes @media (max-width:480px)) */
 .reading-room--wide .epub-page-viewport { width:90%; }
 

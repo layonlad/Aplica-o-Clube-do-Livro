@@ -36,13 +36,17 @@
     "auth:emulator": "firebase emulators:start --only auth --project demo-clube-do-livro",
     "test:e2e": "firebase emulators:exec --only auth --project demo-clube-do-livro 'npm run test:auth --workspace server'",
     "mobile:build": "node --env-file-if-exists=.env.mobile.local scripts/build-mobile.mjs",
+    "mobile:local": "node scripts/build-mobile.mjs --local && cap sync",
     "mobile:sync": "npm run mobile:build && cap sync",
     "qa:mobile": "node scripts/qa/mobile-performance.mjs"
   },
   "dependencies": {
     "@capacitor/app": "8.1.2",
+    "@capacitor/browser": "8.0.5",
     "@capacitor/core": "8.6.2",
+    "@capacitor/filesystem": "8.1.6",
     "@capacitor/share": "8.0.3",
+    "@capacitor/splash-screen": "8.0.2",
     "@fontsource-variable/dm-sans": "^5.3.0",
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource-variable/fredoka": "^5.3.0",

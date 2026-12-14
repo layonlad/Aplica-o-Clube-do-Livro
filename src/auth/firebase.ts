@@ -17,7 +17,7 @@ export function createClientAuth() {
   // Login permanente, como em apps de celular: a conta continua entrando depois de fechar e abrir o app.
   // As duas opções persistem após fechar o navegador quando o armazenamento do site está disponível.
   // Sair da conta continua disponível no Perfil.
-  const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence], popupRedirectResolver: browserPopupRedirectResolver })
+  const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence], ...(env.VITE_APP_NATIVE === '1' ? {} : { popupRedirectResolver: browserPopupRedirectResolver }) })
   // Staging already identifies the environment. Firebase's fixed footer covers the mobile nav.
   if (emulator) connectAuthEmulator(auth, emulator, { disableWarnings: env.VITE_APP_ENVIRONMENT === 'staging' })
   return auth

@@ -121,7 +121,7 @@ export const buttonShapeOptions: { id: NonNullable<Appearance['buttons']>; label
 
 export const defaultAppearance: Appearance = {
   preset: 'padrao',
-  mode: 'light',
+  mode: 'system',
   accent: null,
   background: null,
   headingFont: 'dm-sans',

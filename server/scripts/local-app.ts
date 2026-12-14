@@ -28,6 +28,7 @@ const pool = createPool(config.DATABASE_URL)
 await migrate(pool)
 const app = await buildApp({
   pool, verifyToken: createFirebaseVerifier(config.FIREBASE_PROJECT_ID), origin,
+  additionalOrigins: config.FRONTEND_EXTRA_ORIGINS,
   requireLegalAcceptance: staging,
   moderatorUids: config.PLATFORM_MODERATOR_UIDS, storage: localStorage(join(directory, 'media-private')),
 })

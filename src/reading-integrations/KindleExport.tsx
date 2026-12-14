@@ -1,3 +1,5 @@
+import { saveOrShareFile } from '../mobile/save-file'
+import { ExternalLink } from '../mobile/ExternalLink'
 import { useEffect, useRef, useState } from 'react'
 import type { User } from 'firebase/auth'
 import { Button } from '../components/ui'
@@ -84,14 +86,7 @@ export function KindleExport({ user, bookId }: { user: User; bookId: string }) {
   function download() {
     if (!prepared || inFlight.current) return
     void run(async () => {
-      const url = URL.createObjectURL(prepared.file)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = prepared.file.name
-      document.body.append(link)
-      link.click()
-      link.remove()
-      setTimeout(() => URL.revokeObjectURL(url), 30_000)
+      await saveOrShareFile(prepared.file, prepared.file.name)
       setMessage('Download iniciado. Escolha o arquivo no Send to Kindle.')
       await record(prepared.id, 'download_started')
     })
@@ -144,11 +139,11 @@ export function KindleExport({ user, bookId }: { user: User; bookId: string }) {
       <Button variant="secondary" disabled={busy} onClick={download}>Baixar EPUB</Button>
     </div>}
     <p>Se o Kindle aparecer no menu do aparelho, selecione-o. Você também pode baixar o EPUB e escolhê-lo no portal da Amazon.</p>
-    <a className="text-link" href={readingProviders.kindle.transferUrl} target="_blank" rel="noopener noreferrer">Abrir Send to Kindle</a>
+    <ExternalLink className="text-link" href={readingProviders.kindle.transferUrl} target="_blank" rel="noopener noreferrer">Abrir Send to Kindle</ExternalLink>
     <details>
       <summary>Limites e envio manual por e-mail</summary>
       <p>A biblioteca guarda EPUBs pessoais de até 10 MB. O portal da Amazon aceita até 200 MB por arquivo. Para e-mail, use um remetente aprovado na Amazon e um EPUB abaixo de 50 MB.</p>
-      <a href="https://digprjsurvey.amazon.co.uk/csad/help/node/G7NECT4B4ZWHQ8WV" target="_blank" rel="noopener noreferrer">Configurar na Amazon</a>
+      <ExternalLink href="https://digprjsurvey.amazon.co.uk/csad/help/node/G7NECT4B4ZWHQ8WV" target="_blank" rel="noopener noreferrer">Configurar na Amazon</ExternalLink>
     </details>
     {!!info?.history.length && <details>
       <summary>Histórico de preparação</summary>

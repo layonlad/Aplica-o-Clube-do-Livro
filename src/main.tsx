@@ -37,7 +37,7 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if (!nativeBuild && 'serviceWorker' in navigator && import.meta.env.PROD) {
   if (import.meta.env.VITE_APP_MODE === 'connected') {
     const scope = new URL(import.meta.env.BASE_URL, window.location.href).href
     // Remove só o worker antigo do modo demonstração (sw.js). O worker de push (push-sw.js) fica: desregistrá-lo

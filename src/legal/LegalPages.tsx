@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Sheet } from '../components/Sheet'
 import { Link } from 'react-router-dom'
 import { privacyVersion, termsVersion } from '../../server/src/legal-versions'
 import './legal.css'
@@ -18,6 +19,17 @@ const topics = [
 ]
 
 export function LegalLinks({ newTab = false }: { newTab?: boolean }) {
+  const [document, setDocument] = useState<'terms' | 'privacy' | 'rights' | null>(null)
+  if (newTab && import.meta.env.VITE_APP_NATIVE === '1') {
+    return <nav className="legal-links" aria-label="Documentos e formulário">
+      {([['terms', 'Termos de Serviço'], ['privacy', 'Política de Privacidade'], ['rights', 'Formulário LGPD']] as const).map(([id, label]) =>
+        <button type="button" key={id} onClick={() => setDocument(id)}>{label}</button>)}
+      {document && <Sheet title={document === 'terms' ? 'Termos de Serviço' : document === 'privacy' ? 'Política de Privacidade' : 'Formulário LGPD'} onClose={() => setDocument(null)}>
+        <div className="sheet-body legal-page">{document === 'terms' ? <Terms /> : document === 'privacy' ? <Privacy /> : <RightsForm />}</div>
+        <button type="button" onClick={() => setDocument(null)}>Voltar</button>
+      </Sheet>}
+    </nav>
+  }
   const attributes = newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {}
   return <nav className="legal-links" aria-label={newTab ? 'Documentos e formulário (abrem em nova aba)' : 'Documentos e formulário'}>
     <Link to="/termos" {...attributes}>Termos de Serviço</Link>

@@ -1,3 +1,4 @@
+import { ExternalLink } from '../mobile/ExternalLink'
 import { ImmersiveReader, ReaderPanel } from './ImmersiveReader'
 import { Sheet } from '../components/Sheet'
 import { TextPages, StarRating } from './TextPages'
@@ -154,9 +155,9 @@ export function ReadingRoom() {
       <Card>
         <h1>{book.title}</h1>
         <p>{book.author}</p>
-        <a href={reference} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="text-link">
+        <ExternalLink href={reference} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="text-link">
           Ler na fonte oficial
-        </a>
+        </ExternalLink>
         <Link to="/app/library">Voltar à biblioteca</Link>
       </Card>
     )
