@@ -1,0 +1,1 @@
+import{E as e,T as t,b as n}from"./index-oDoOR1WB.js";var r=e=>e===null?`/public/posts`:`/clubs/${e}/posts`,i=e=>e===null?`/public/media`:`/clubs/${e}/media`;function a(e,r){return e?.emailVerified?n(e,r):t(r)}function o(t,n,r=!1){return e(t?.emailVerified?t.uid:null,n,()=>a(t,n),r)}export{a as i,i as n,r,o as t};
