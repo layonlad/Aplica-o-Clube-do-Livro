@@ -688,7 +688,7 @@
       "autor": "Codex",
       "titulo": "Primeira etapa da auditoria iOS em desenvolvimento",
       "resumo": "Correções do build local, CORS nativo, inicialização Firebase com tempo limite, documentos em painel, links externos, compartilhamento de arquivos, permissões e manifesto de privacidade. Debug e Release compilaram. O roteiro completo e os itens de exclusão/moderação estão em andamento.",
-      "pr": ""
+      "pr": "https://github.com/layonlad/Aplica-o-Clube-do-Livro/pull/74"
     },
     {
       "data": "2026-12-12",
