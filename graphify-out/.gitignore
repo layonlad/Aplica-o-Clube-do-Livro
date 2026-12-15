@@ -1,0 +1,4 @@
+# Arquivos locais da máquina e cache do graphify
+.graphify_python
+.graphify_root
+cache/
