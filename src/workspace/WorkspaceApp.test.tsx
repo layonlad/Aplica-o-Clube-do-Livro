@@ -12,7 +12,7 @@ const { session, authCalls } = vi.hoisted(() => ({
 }))
 vi.mock('../auth/AuthProvider', () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => children,
-  useAuth: () => session,
+  useAuth: () => ({ ...session, auth: { app: { options: { authDomain: 'demo-clube-do-livro.firebaseapp.com' } } } }),
 }))
 vi.mock('firebase/auth', async (original) => ({
   ...(await original<typeof import('firebase/auth')>()),
@@ -40,7 +40,7 @@ beforeEach(() => {
 it.each(['/', '/app', '/app/library', '/app/profile', '/app/reader/book', '/app/community', '/app/explore', '/app/clubs', '/app/notifications', '/app/settings', '/app/wall'])(
   'só apresenta autenticação ao abrir %s sem sessão', async (path) => {
     open(path)
-    expect(await screen.findByRole('heading', { name: 'Bom ter você aqui' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Entre na sua conta' })).toBeInTheDocument()
     expect(screen.getByLabelText('Rota atual')).toHaveTextContent('/account')
     expect(screen.queryByRole('navigation', { name: 'Navegação principal' })).not.toBeInTheDocument()
     expect(screen.queryByText('Nome de uma sessão anterior')).not.toBeInTheDocument()
@@ -52,9 +52,11 @@ it('preserva o destino do convite e oferece recuperação e cadastro', async () 
   const user = userEvent.setup()
   open('/invite?token=synthetic')
   expect(screen.getByLabelText('Rota atual')).toHaveTextContent('/account /invite?token=synthetic')
+  await user.click(screen.getByRole('button', { name: 'Continuar com e-mail' }))
   await user.click(screen.getByRole('button', { name: 'Esqueci minha senha' }))
   expect(await screen.findByRole('heading', { name: 'Recuperar senha' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Voltar para entrar' }))
   await user.click(screen.getByRole('button', { name: 'Criar uma conta' }))
-  expect(await screen.findByRole('heading', { name: 'Comece sua história' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Criar conta' })).toBeInTheDocument()
   expect(apiRequest).not.toHaveBeenCalled()
 })

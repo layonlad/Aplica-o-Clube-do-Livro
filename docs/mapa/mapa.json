@@ -6,10 +6,10 @@
     "repositorio": "https://github.com/layonlad/Aplica-o-Clube-do-Livro"
   },
   "estado": {
-    "fase": "Versão 1.8 publicada em produção",
+    "fase": "Login simplificado em Staging local 1.9",
     "tom": "ok",
-    "resumo": "Versão web 1.8 publicada nos dois sites Firebase pelo merge 13fd732 do PR 74. API e executor atualizados pelo mesmo digest, migrations 027–032 e grants restritos aplicados após backup. Exclusão de conta, moderação e leitor validados com dados sintéticos removidos.",
-    "proximoPasso": "Testar a versão web 1.8; novas mudanças começam em Staging local. Distribuição nativa depende de aparelhos físicos, assinatura, identidade final e formulários das lojas. Revisar retenção e atendimento.",
+    "resumo": "Produção permanece 1.8 em 13fd732. O PR 73 foi atualizado com a main e prepara a candidata 1.9: escolha Google/e-mail, formulário sob demanda, último método e menu lateral, preservando exclusão de conta e segurança da recuperação.",
+    "proximoPasso": "Dono avaliar a candidata 1.9 em localhost:5174 antes de pedir promoção. Apple e Google nativos continuam sem configuração; não há botões falsos nem publicação nesta etapa.",
     "pendencias": [
       "PR 74 publicado como versão web 1.8: exclusão de conta, denúncia de mídia, bloqueio, filtro textual e Termos 1.1 validados em produção. A candidata nativa continua aguardando aparelhos físicos, assinatura e preparação das lojas; PR 73 de login não foi incluído.",
       "Responsável e canal de privacidade informados e disponíveis no app. A política registra a revisão em andamento sobre transferência internacional. Validar a entrega e os prazos de atendimento, a retenção por categoria e o enquadramento de menores.",
@@ -58,7 +58,7 @@
       "id": "staging",
       "nome": "Staging (localhost)",
       "url": "http://localhost:5174",
-      "versao": "1.8 aprovada e promovida · ensaio em localhost · sem infraestrutura de Staging na nuvem",
+      "versao": "Candidata 1.9 · PR 73 · login simplificado · somente localhost",
       "atualizacao": "Iniciar com npm run staging e testar antes da promoção aprovada",
       "tom": "neutro"
     },
@@ -710,6 +710,13 @@
     }
   ],
   "atualizacoes": [
+    {
+      "data": "2026-12-15",
+      "autor": "Codex",
+      "titulo": "PR 73 atualizado para Staging 1.9",
+      "resumo": "PR 73 integrado à produção 1.8 como candidata local 1.9. Login Google web/e-mail sob demanda, último método, menu lateral com retorno de foco por Escape e documentos legais nativos preservados. Ensaios locais de e-mail, Google emulado, cancelamento, recuperação, sessão, teclado e telas pequenas; duas contas fictícias removidas. Produção 1.8 inalterada; Apple e Google nativos pendentes.",
+      "pr": "https://github.com/layonlad/Aplica-o-Clube-do-Livro/pull/73"
+    },
     {
       "data": "2026-12-14",
       "autor": "Codex",

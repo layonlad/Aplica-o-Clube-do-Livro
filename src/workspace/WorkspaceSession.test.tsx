@@ -13,6 +13,7 @@ const { state } = vi.hoisted(() => ({
       emailVerified: boolean
     } | null,
     loading: false,
+    auth: { app: { options: { authDomain: 'demo-clube-do-livro.firebaseapp.com' } } },
     signOut: vi.fn(async () => {}),
   },
 }))
@@ -112,7 +113,7 @@ it('permite entrar novamente quando a API rejeita a sessão antes de carregar o 
   )
   await user.click(await screen.findByRole('button', { name: 'Entrar novamente' }))
   expect(state.signOut).toHaveBeenCalledTimes(1)
-  expect(await screen.findByRole('heading', { name: 'Bom ter você aqui' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Entre na sua conta' })).toBeInTheDocument()
 })
 
 it('salva um livro no espaço da conta autenticada', async () => {
