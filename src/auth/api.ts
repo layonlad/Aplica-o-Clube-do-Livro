@@ -42,7 +42,9 @@ export async function authenticatedResponse(
     if (response.status === 401 && isInvalidSession(error)) reportRejectedSession(user)
     throw error
   }
-  if (sessionEnded(user)) throw new ApiError(401, 'INVALID_SESSION', 'Entre novamente para continuar.')
+  // Deletion may revoke the session before its own accepted response arrives.
+  const deletionAccepted = path === '/me/account-deletion' && method === 'POST' && response.status === 202
+  if (sessionEnded(user) && !deletionAccepted) throw new ApiError(401, 'INVALID_SESSION', 'Entre novamente para continuar.')
   return response
 }
 

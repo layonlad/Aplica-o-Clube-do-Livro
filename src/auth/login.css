@@ -134,3 +134,6 @@
 @media (prefers-reduced-motion: reduce) {
   .access-entry__button { transition: none; }
 }
+
+.access-entry__footer .legal-links { margin: 0; justify-content: center; gap: 2px 19px; }
+.access-entry__footer .legal-links button { min-height: 44px; color: var(--brand-ink); }

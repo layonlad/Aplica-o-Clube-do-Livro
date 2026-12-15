@@ -8,6 +8,14 @@ export function MobileBridge() {
   const navigate = useRef(routerNavigate)
   navigate.current = routerNavigate
   useEffect(() => {
+    const scale = document.createElement('span')
+    scale.style.cssText = 'position:absolute;visibility:hidden;font:-apple-system-body'
+    document.body.append(scale)
+    const resize = () => document.documentElement.style.setProperty('--native-text-base', (parseFloat(getComputedStyle(scale).fontSize) * 16 / 17) + 'px')
+    const observer = new ResizeObserver(resize)
+    scale.textContent = 'M'
+    observer.observe(scale)
+    resize()
     const handles: PluginListenerHandle[] = []
     let live = true
     async function attach() {
@@ -32,6 +40,9 @@ export function MobileBridge() {
     }
     void attach().catch(() => {})
     return () => {
+      observer.disconnect()
+      scale.remove()
+      document.documentElement.style.removeProperty('--native-text-base')
       live = false
       for (const handle of handles) void handle.remove().catch(() => {})
     }

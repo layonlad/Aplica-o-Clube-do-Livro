@@ -173,3 +173,13 @@ it('mantém posição e destaques EPUB privados, limita trechos e detecta revis�
     }),
   ).toThrow('trecho válido')
 })
+it('preserva a indicação explícita de leitura ao voltar ao começo do EPUB',()=>{
+ let state=withBook();const id=state.state.books[0].id
+ state=act(state,{type:'reading.update',id,status:'reading',percent:32})
+ state=act(state,{type:'reading.update',id,status:'reading',percent:0})
+ expect(state.reading[id].status).toBe('reading')
+ expect(state.reading[id].percent).toBe(0)
+ // A manual zero without a reading intent retains the original behavior.
+ state=act(state,{type:'reading.update',id,percent:0})
+ expect(state.reading[id].status).toBe('want')
+})

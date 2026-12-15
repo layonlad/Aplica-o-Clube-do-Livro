@@ -7,6 +7,7 @@ import { apiRequest, readableError } from '../auth/api'
  * e no iPhone/iPad (iOS 16.4+) só com o app adicionado à Tela de Início. Não há app nativo: nada aqui usa APNs/FCM nativo.
  */
 export function pushSupport() {
+  if (import.meta.env.VITE_APP_NATIVE === '1') return { available: false, ios: false, reason: 'Avisos disponíveis na central.' }
   const ios =
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)

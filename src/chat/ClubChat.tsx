@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { BlockAction } from '../community/BlockAction'
 import { BookOpen, Ellipsis, EyeOff, MoreHorizontal, SendHorizontal } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import {
@@ -711,6 +712,11 @@ function Timeline({
                       Excluir mensagem
                     </button>
                   )}
+                  {!m.own && <BlockAction id={m.authorId} onBlocked={() => {
+                    setItems(current => current.filter(item => item.authorId !== m.authorId))
+                    setOlder(current => current.filter(item => item.authorId !== m.authorId))
+                    setPeek(null)
+                  }} />}
                   <form
                     onSubmit={(e) => {
                       e.preventDefault()

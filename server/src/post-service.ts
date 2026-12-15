@@ -88,7 +88,7 @@ export class PostService {
     const {
       rows: [row],
     } = await client.query(
-      `SELECT p.id,p.author_user_id,p.kind,p.version FROM social_posts p WHERE p.id=$1 AND p.club_id IS NOT DISTINCT FROM $2::uuid AND p.deleted_at IS NULL AND ($2::uuid IS NOT NULL OR (${visiblePublicPost('p', '$3')}) OR (p.audience='public' AND p.author_user_id=$3)) FOR UPDATE`,
+      `SELECT p.id,p.author_user_id,p.kind,p.version FROM social_posts p WHERE p.id=$1 AND p.club_id IS NOT DISTINCT FROM $2::uuid AND p.deleted_at IS NULL AND ${notBlocked('p.author_user_id', '$3')} AND ($2::uuid IS NOT NULL OR (${visiblePublicPost('p', '$3')}) OR (p.audience='public' AND p.author_user_id=$3)) FOR UPDATE`,
       [id, clubId, actor],
     )
     if (!row) throw publicMissing()
@@ -142,7 +142,7 @@ export class PostService {
         cursor = decodeCursor(input.cursor),
         moderator = clubId === null && (await this.moderator(client, user))
       const { rows } = await client.query(
-        `SELECT ${columns} FROM social_posts p JOIN users u ON u.id=p.author_user_id WHERE p.club_id IS NOT DISTINCT FROM $1::uuid AND p.deleted_at IS NULL AND ($1::uuid IS NOT NULL OR (${visiblePublicPost()}))
+        `SELECT ${columns} FROM social_posts p JOIN users u ON u.id=p.author_user_id WHERE p.club_id IS NOT DISTINCT FROM $1::uuid AND p.deleted_at IS NULL AND ${notBlocked('p.author_user_id', '$2')} AND ($1::uuid IS NOT NULL OR (${visiblePublicPost()}))
       AND ($3::timestamptz IS NULL OR (p.created_at,p.id)<($3,$4::uuid))
       AND ($5::text IS NULL OR (p.body||' '||p.book_title||' '||p.book_author) ILIKE '%'||$5||'%')
       AND ($6::text IS NULL OR p.kind=$6) AND ($7::timestamptz IS NULL OR p.created_at>=$7) AND ($8::timestamptz IS NULL OR p.created_at<$8)
@@ -207,7 +207,7 @@ export class PostService {
       const {
         rows: [row],
       } = await client.query(
-        `SELECT ${columns} FROM social_posts p JOIN users u ON u.id=p.author_user_id WHERE p.club_id IS NOT DISTINCT FROM $1::uuid AND p.id=$3 AND p.deleted_at IS NULL AND ($1::uuid IS NOT NULL OR (${visiblePublicPost()}))`,
+        `SELECT ${columns} FROM social_posts p JOIN users u ON u.id=p.author_user_id WHERE p.club_id IS NOT DISTINCT FROM $1::uuid AND p.id=$3 AND p.deleted_at IS NULL AND ${notBlocked('p.author_user_id', '$2')} AND ($1::uuid IS NOT NULL OR (${visiblePublicPost()}))`,
         [clubId, user?.id ?? null, id],
       )
       if (!row) throw missing()
@@ -429,7 +429,7 @@ export class PostService {
     return transaction(this.pool, async (client) => {
       const club = await this.access(client, user, clubId, true)
       const post = await client.query(
-        `SELECT 1 FROM social_posts p WHERE p.id=$1 AND p.club_id IS NOT DISTINCT FROM $2::uuid AND p.deleted_at IS NULL AND ($2::uuid IS NOT NULL OR (${visiblePublicPost('p', '$3')}))`,
+        `SELECT 1 FROM social_posts p WHERE p.id=$1 AND p.club_id IS NOT DISTINCT FROM $2::uuid AND p.deleted_at IS NULL AND ${notBlocked('p.author_user_id', '$3')} AND ($2::uuid IS NOT NULL OR (${visiblePublicPost('p', '$3')}))`,
         [id, clubId, user?.id ?? null],
       )
       if (!post.rowCount) throw missing()

@@ -156,20 +156,15 @@ export class MediaService {
       return pageOf(rows, input.limit)
     })
   }
-  async content(
-    userId: string,
-    id: string,
-    thumbnail: boolean | 'thumbnail' | 'feed' | 'full',
-    download = false,
-  ) {
-    if (!this.storage) throw unavailable()
-    const media = await transaction(this.pool, async (client) => {
+  async accessible(userId: string, id: string, download = false, connection?: PoolClient) {
+    const read = async (client: PoolClient) => {
       const {
         rows: [file],
       } = await client.query<Media>("SELECT * FROM media_objects WHERE id=$1 AND state='active'", [
         id,
       ])
       if (!file) throw missing()
+      if (!(await client.query('SELECT 1 WHERE ' + notBlocked('$1', '$2'), [file.owner_user_id, userId])).rowCount) throw missing()
       if (!file.club_id) {
         await this.publicAccess(client, userId, file)
         return file
@@ -201,7 +196,18 @@ export class MediaService {
           'O download não foi liberado para este arquivo.',
         )
       return file
-    })
+    }
+    return connection ? read(connection) : transaction(this.pool, read)
+  }
+  async content(
+    userId: string,
+    id: string,
+    thumbnail: boolean | 'thumbnail' | 'feed' | 'full',
+    download = false,
+  ) {
+    if (!this.storage) throw unavailable()
+    const media = await this.accessible(userId, id, download)
+
     try {
       return {
         bytes: await this.storage.get(

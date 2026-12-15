@@ -1,3 +1,4 @@
+import { AccountDeletion } from './account-deletion.js'
 import type { Pool } from 'pg'
 import type { PrivateStorage } from './private-storage.js'
 import { PrivateFiles } from './private-files.js'
@@ -19,6 +20,7 @@ export async function maintain(pool: Pool, storage?: PrivateStorage) {
       await cleanupChatMetadata(pool)
       return {
         notifications: removed.rowCount,
+        accountDeletions: await new AccountDeletion(pool, storage).run(),
         ...(storage
           ? {
               personal: await new PrivateFiles(pool, storage).cleanup(5),

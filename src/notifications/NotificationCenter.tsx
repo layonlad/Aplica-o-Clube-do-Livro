@@ -34,7 +34,6 @@ const periods = [
 
 export function NotificationCenter() {
   const { user } = useAuth()
-  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const items = useNotifications((state) => state.items)
   const status = useNotifications((state) => state.status)
@@ -104,7 +103,7 @@ export function NotificationCenter() {
   const header = (
     <AppBar
       title="Notificações"
-      back={() => (window.history.length > 1 ? navigate(-1) : navigate('/app'))}
+      back="/app/ajustes"
       actions={user?.emailVerified ? <>
         <button type="button" className="hero-icon" aria-label="Marcar todas como lidas" title="Marcar todas como lidas" disabled={!unread} onClick={() => void markAll()}><CheckCheck size={20} /></button>
         <Link className="hero-icon" to="/app/notifications/preferencias" aria-label="Configurações de notificações" title="Configurações de notificações"><Settings size={20} /></Link>

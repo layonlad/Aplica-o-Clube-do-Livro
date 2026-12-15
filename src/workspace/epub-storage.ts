@@ -163,7 +163,7 @@ export async function removeEpub(namespace: string, id: string) {
 }
 
 
-async function clearDownloadedCopies(uid: string) {
+async function clearDownloadedCopies(uid: string, includeImports = false) {
   if (!('indexedDB' in globalThis)) return
   const db = await open()
   try {
@@ -173,7 +173,7 @@ async function clearDownloadedCopies(uid: string) {
       request.onsuccess = () => {
         const cursor = request.result
         if (!cursor) return
-        if ((cursor.value as StoredRecord).downloadCache) cursor.delete()
+        if (includeImports || (cursor.value as StoredRecord).downloadCache) cursor.delete()
         cursor.continue()
       }
       tx.oncomplete = () => resolve()
@@ -183,5 +183,7 @@ async function clearDownloadedCopies(uid: string) {
     db.close()
   }
 }
+
+export const clearAccountEpubs = (uid: string) => clearDownloadedCopies(uid, true)
 
 onSessionEnd((uid) => { void clearDownloadedCopies(uid).catch(() => {}) })

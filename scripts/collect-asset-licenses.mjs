@@ -8,4 +8,4 @@ const notices = await Promise.all(packages.map(async name => {
   const license = await readFile(new URL('../node_modules/' + name + '/LICENSE', import.meta.url), 'utf8')
   return name + '\n\n' + license.trim()
 }))
-await writeFile(new URL('../dist/licencas-ativos.txt', import.meta.url), notices.join('\n\n' + '-'.repeat(72) + '\n\n') + '\n')
+await writeFile((process.argv[2] ?? 'dist') + '/licencas-ativos.txt', notices.join('\n\n' + '-'.repeat(72) + '\n\n') + '\n')

@@ -1,6 +1,8 @@
-import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState, type FormEvent } from 'react'
+import { useLocation } from 'react-router-dom'
 import { ArrowLeft, Mail } from 'lucide-react'
+import { AccountDeletionSection } from '../account/AccountDeletionSection'
+import { LegalLinks } from '../legal/LegalPages'
 import { createUserWithEmailAndPassword, GoogleAuthProvider, sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, updateProfile } from 'firebase/auth'
 import { LegalCheck } from '../legal/LegalAcceptanceScreen'
 import { isStaging, version } from '../app/release'
@@ -17,6 +19,7 @@ type Mode = 'choices' | 'email' | 'signup' | 'reset'
 
 export function AuthScreen() {
   const { auth } = useAuth()
+  const deleted = (useLocation().state as { accountDeleted?: boolean } | null)?.accountDeleted === true
   const [accepted, setAccepted] = useState(false)
   const [mode, setMode] = useState<Mode>('choices')
   const [lastMethod, setLastMethod] = useState<LoginMethod | null>(readLastMethod)
@@ -35,13 +38,26 @@ export function AuthScreen() {
   function remember(method: LoginMethod) {
     saveLastMethod(method); setLastMethod(method)
   }
+  useEffect(() => {
+    let accepted = deleted
+    try {
+      accepted ||= !!sessionStorage.getItem('clube-livro-account-deleted')
+      sessionStorage.removeItem('clube-livro-account-deleted')
+    } catch { /* A blocked storage must not prevent the login screen from opening. */ }
+    if (accepted) setMessage('Sua conta foi excluída. A limpeza dos arquivos está em andamento.')
+  }, [deleted])
+
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (busy || (mode === 'signup' && !accepted)) return
     setBusy(true); setError(''); setMessage('')
     try {
       if (mode === 'reset') {
-        await sendPasswordResetEmail(auth, email)
+        try { await sendPasswordResetEmail(auth, email) }
+        catch (error) {
+          // Keep the same response when enumeration protection is unavailable (including emulators).
+          if ((error as { code?: string }).code !== 'auth/user-not-found') throw error
+        }
         setMessage('Se houver uma conta para esse e-mail, você receberá as instruções de recuperação.')
       } else if (mode === 'signup') {
         const { user } = await createUserWithEmailAndPassword(auth, email, password)
@@ -98,11 +114,12 @@ export function AuthScreen() {
             {lastMethod === 'email' && <small className="access-entry__last">Último método usado</small>}
           </div>
           {error && <p role="alert" className="access-error">{error}</p>}
+          {message && <p role="status" className="toast-status">{message}</p>}
         </div> : <>
           {mode === 'reset' && <p className="access-entry__hint">Vamos enviar as instruções para o e-mail da sua conta.</p>}
           <form className="access-form access-entry__form" onSubmit={(event) => void submit(event)} aria-busy={busy}>
-            {mode === 'signup' && <label>Seu nome<input required maxLength={100} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} /></label>}
-            <label>E-mail<input type="email" required maxLength={254} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+            {mode === 'signup' && <label>Seu nome<input autoFocus required maxLength={100} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} /></label>}
+            <label>E-mail<input autoFocus={mode !== 'signup'} type="email" required maxLength={254} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
             {mode !== 'reset' && <label>Senha<input type="password" required minLength={mode === 'signup' ? 12 : 1} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} /></label>}
             {mode === 'signup' && <><small>Use pelo menos 12 caracteres. Você precisará confirmar seu e-mail.</small><LegalCheck checked={accepted} onChange={setAccepted} /></>}
             {error && <p role="alert" className="access-error">{error}</p>}
@@ -117,8 +134,7 @@ export function AuthScreen() {
         </>}
       </section>
       <footer className="access-entry__footer">
-        <Link to="/privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</Link>
-        <Link to="/termos" target="_blank" rel="noopener noreferrer">Termos de Uso</Link>
+        <LegalLinks newTab />
       </footer>
     </div>
   </main>
@@ -151,5 +167,5 @@ export function VerifyEmailScreen() {
       <Button disabled={busy} onClick={() => verify(false)}>Já confirmei meu e-mail</Button>
       <Button disabled={busy} variant="secondary" onClick={() => verify(true)}>Reenviar confirmação</Button>
       <Button disabled={busy} variant="ghost" onClick={() => { void signOut().catch((err) => setMessage(readableError(err))) }}>Usar outra conta</Button>
-    </div></section></main>
+    </div><details><summary>Cancelar cadastro e excluir conta</summary><AccountDeletionSection /></details></section></main>
 }

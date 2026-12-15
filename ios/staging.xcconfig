@@ -1,0 +1,4 @@
+#include "debug.xcconfig"
+#include "version.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = br.com.clubedolivro.preview
+CURRENT_PROJECT_VERSION = 1

@@ -17,6 +17,7 @@ const destinations = [
 export function NavigationDrawer() {
   const [open, setOpen] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
   const { pathname } = useLocation()
 
   useEffect(() => {
@@ -24,13 +25,13 @@ export function NavigationDrawer() {
     const element = dialog.current
     const unlock = lockPageScroll()
     element?.showModal()
-    return () => { element?.close(); unlock() }
+    return () => { element?.close(); unlock(); trigger.current?.focus({ preventScroll: true }) }
   }, [open])
 
   useEffect(() => { setOpen(false) }, [pathname])
 
   return <>
-    <button type="button" className="hero-icon" aria-label="Abrir menu" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+    <button ref={trigger} type="button" className="hero-icon" aria-label="Abrir menu" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(true)}>
       <Menu size={20} aria-hidden="true" />
     </button>
     {open && <dialog ref={dialog} className="navigation-drawer" aria-label="Menu de navegação"

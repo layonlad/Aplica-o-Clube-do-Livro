@@ -59,6 +59,7 @@ export function readStoredAppearance(key = APPEARANCE_KEY): Appearance {
     const parsed = appearanceSchema.safeParse(JSON.parse(localStorage.getItem(key) ?? 'null'))
     if (parsed.success) return normalizeAppearance(parsed.data)
     if (key !== APPEARANCE_KEY) return defaultAppearance
+    if (!localStorage.getItem(STORAGE_KEY)) return defaultAppearance
     const legacy = readStoredTheme()
     return {
       ...defaultAppearance,
@@ -99,7 +100,7 @@ export function ThemeProvider({ children, accountId }: { children: ReactNode; ac
       if (theme.primary.toLowerCase() !== defaultTheme.primary) root.style.setProperty('--brand', theme.primary)
       if (theme.accent.toLowerCase() !== defaultTheme.accent) root.style.setProperty('--accent', theme.accent)
     }
-    if (active.mode !== 'system') return
+    if (active.mode !== 'system' || !window.matchMedia) return
     const media = window.matchMedia('(prefers-color-scheme: dark)')
     const onChange = () => applyAppearance(active)
     media.addEventListener('change', onChange)

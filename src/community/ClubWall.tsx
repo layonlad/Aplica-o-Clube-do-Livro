@@ -4,6 +4,7 @@ import { Sheet } from '../components/Sheet'
 import { ShareAction } from '../components/ShareAction'
 import { ConfirmAction } from './ConfirmAction'
 export { ConfirmAction } from './ConfirmAction'
+import { BlockAction, useBlockedAuthor } from './BlockAction'
 import { ReportAction } from './ReportAction'
 import { postBase, socialRead } from './social-api'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
@@ -433,6 +434,7 @@ export function PostCard({
     [source, setSource] = useState(post.source)
   const { addToPersonal } = useWorkspace(),
     [bookMessage, setBookMessage] = useState('')
+  const hidden = useBlockedAuthor(post.author.id)
   const path = `${postBase(clubId)}/${post.id}`
   async function act(suffix: string, body?: unknown, method = 'POST') {
     setBusy(true)
@@ -476,6 +478,7 @@ export function PostCard({
   }
   const displayed = reaction ?? post
   const total = post.options.reduce((sum, option) => sum + option.votes, 0)
+  if (hidden) return null
   return (
     <article className="social-post">
       <header className="post-heading">
@@ -527,7 +530,7 @@ export function PostCard({
               path={clubId ? `/space/${clubId}?post=${post.id}` : `/app/community?post=${post.id}`}
               privateContent={clubId !== null}
             />
-            <ReportAction kind="post" id={post.id} />
+            <ReportAction kind="post" id={post.id} /><BlockAction id={post.author.id} onBlocked={onRemoved} />
             {post.canDelete && (
               <ConfirmAction
                 label="Excluir publicação"
@@ -996,6 +999,8 @@ function CommentRow({
 }) {
   const [edit, setEdit] = useState(false),
     [draft, setDraft] = useState(comment.body)
+  const hidden = useBlockedAuthor(comment.author?.id)
+  if (hidden) return null
   if (comment.deleted)
     return <article className="post-comment comment-tombstone">Comentário excluído.</article>
   return (
@@ -1071,7 +1076,7 @@ function CommentRow({
                   Editar comentário
                 </Button>
               )}
-              <ReportAction kind="comment" id={comment.id} />
+              <ReportAction kind="comment" id={comment.id} />{comment.author && <BlockAction id={comment.author.id} />}
               {comment.canDelete && (
                 <ConfirmAction
                   label="Excluir comentário"

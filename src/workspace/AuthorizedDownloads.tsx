@@ -1,3 +1,4 @@
+import { ExternalLink } from '../mobile/ExternalLink'
 import { Link } from 'react-router-dom'
 import { BookOpen, Download } from 'lucide-react'
 import { CoverArt } from '../components/ui'
@@ -43,31 +44,31 @@ export function AuthorizedDownloads() {
         </p>
         <ul>
           <li>
-            <a
+            <ExternalLink
               href="https://portal.mec.gov.br/dominio-publico"
               target="_blank"
               rel="noopener noreferrer"
             >
               Portal Domínio Público · Ministério da Educação
-            </a>
+            </ExternalLink>
           </li>
           <li>
-            <a
+            <ExternalLink
               href="https://www12.senado.leg.br/institucional/biblioteca/faq-biblioteca"
               target="_blank"
               rel="noopener noreferrer"
             >
               Biblioteca Digital do Senado · acesso e condições do acervo
-            </a>
+            </ExternalLink>
           </li>
           <li>
-            <a
+            <ExternalLink
               href="https://standardebooks.org/about/standard-ebooks-and-the-public-domain"
               target="_blank"
               rel="noopener noreferrer"
             >
               Standard Ebooks · condições de domínio público nos EUA
-            </a>
+            </ExternalLink>
           </li>
         </ul>
       </section>

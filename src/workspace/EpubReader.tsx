@@ -221,6 +221,7 @@ export function EpubReader({
     const hash = archive.hash
     saveLatest(() => ({
       type: 'reading.update',
+      status: 'reading',
       id: bookId,
       epubLocator: {
         hash, chapter: target, offset: Math.min(offset, 3000000),

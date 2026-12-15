@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Sheet } from '../components/Sheet'
 import { Link } from 'react-router-dom'
 import { privacyVersion, termsVersion } from '../../server/src/legal-versions'
 import './legal.css'
@@ -18,6 +19,17 @@ const topics = [
 ]
 
 export function LegalLinks({ newTab = false }: { newTab?: boolean }) {
+  const [document, setDocument] = useState<'terms' | 'privacy' | 'rights' | null>(null)
+  if (newTab && import.meta.env.VITE_APP_NATIVE === '1') {
+    return <nav className="legal-links" aria-label="Documentos e formulário">
+      {([['terms', 'Termos de Serviço'], ['privacy', 'Política de Privacidade'], ['rights', 'Formulário LGPD']] as const).map(([id, label]) =>
+        <button type="button" key={id} onClick={() => setDocument(id)}>{label}</button>)}
+      {document && <Sheet title={document === 'terms' ? 'Termos de Serviço' : document === 'privacy' ? 'Política de Privacidade' : 'Formulário LGPD'} onClose={() => setDocument(null)}>
+        <div className="sheet-body legal-page">{document === 'terms' ? <Terms /> : document === 'privacy' ? <Privacy /> : <RightsForm />}</div>
+        <button type="button" onClick={() => setDocument(null)}>Voltar</button>
+      </Sheet>}
+    </nav>
+  }
   const attributes = newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {}
   return <nav className="legal-links" aria-label={newTab ? 'Documentos e formulário (abrem em nova aba)' : 'Documentos e formulário'}>
     <Link to="/termos" {...attributes}>Termos de Serviço</Link>
@@ -64,7 +76,7 @@ function Terms() {
     <p>Você preserva seus direitos sobre o que publica. Ao escolher compartilhar, concede a permissão limitada para armazenar, exibir e disponibilizar o conteúdo ao público escolhido enquanto estiver publicado, na medida necessária ao serviço. A cópia que outra pessoa tenha feito pode persistir fora do app.</p>
     {import.meta.env.PROD && <p><a href={import.meta.env.BASE_URL + 'licencas-ativos.txt'}>Licenças das fontes e dos ícones</a></p>}
     <h2>Convivência e moderação</h2>
-    <p>O app permite denunciar conteúdo e bloquear contas. Assédio, ameaças, exposição de dados pessoais e violação de direitos podem levar à remoção de conteúdo e restrição de acesso, conforme a gravidade. Use o Formulário LGPD para comunicar uso indevido de imagem ou obra e informe o link e o motivo.</p>
+    <p>Não toleramos conteúdo objetável, abusivo, de ódio, exploração sexual de menores, assédio ou ameaças. Contas responsáveis por essas violações serão removidas. Você pode denunciar publicações, comentários, fotos e mensagens e bloquear pessoas. As denúncias são analisadas em até 24 horas. Use também o Formulário LGPD para comunicar uso indevido de imagem ou obra e informe o link e o motivo.</p>
     <h2>Alterações e encerramento</h2>
     <p>Alterações relevantes serão informadas e podem exigir novo aceite. Você pode parar de usar o serviço, exportar os dados disponíveis no app ou pedir atendimento sobre a conta. Estes Termos preservam os direitos garantidos pela legislação brasileira, incluindo a legislação de defesa do consumidor quando aplicável.</p>
   </>

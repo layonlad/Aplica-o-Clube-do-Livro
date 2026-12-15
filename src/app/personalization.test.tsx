@@ -47,8 +47,8 @@ describe('formatação: texto, espaçamento e formatos', () => {
   it('preferências antigas, sem os campos novos, continuam válidas e equivalem ao padrão', () => {
     const old = { preset: 'padrao', mode: 'light', accent: null, headingFont: 'fraunces', bodyFont: 'jakarta', radius: 'round' } as const
     expect(appearanceSchema.safeParse(old).success).toBe(true)
-    expect(normalizeAppearance(old)).toEqual(defaultAppearance)
-    expect(sameAppearance(old, defaultAppearance)).toBe(true)
+    expect(normalizeAppearance(old)).toEqual({ ...defaultAppearance, mode: 'light' })
+    expect(sameAppearance(old, { ...defaultAppearance, mode: 'light' })).toBe(true)
     expect(appearanceSchema.safeParse({ ...old, textSize: 'gigante' }).success).toBe(false)
   })
 })

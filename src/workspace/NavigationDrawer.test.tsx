@@ -24,6 +24,7 @@ it('abre o menu lateral com destinos principais e fecha por Escape', async () =>
   expect(screen.getByRole('link', { name: 'Perfil' })).toHaveAttribute('aria-current', 'page')
   fireEvent(screen.getByRole('dialog', { name: 'Menu de navegação' }), new Event('cancel', { cancelable: true }))
   expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  expect(trigger).toHaveFocus()
   expect(screen.queryByRole('dialog', { name: 'Menu de navegação' })).not.toBeInTheDocument()
   expect(document.body.style.overflow).toBe('')
 })

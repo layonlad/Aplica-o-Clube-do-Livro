@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useNavigate } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AuthScreen } from './AuthScreen'
 
@@ -24,7 +24,7 @@ function open() {
   render(<MemoryRouter><AuthScreen /></MemoryRouter>)
 }
 beforeEach(() => {
-  localStorage.clear()
+  localStorage.clear(); sessionStorage.clear()
   for (const mock of Object.values(calls)) mock.mockReset()
 })
 afterEach(() => vi.unstubAllEnvs())
@@ -37,7 +37,7 @@ it('mostra só os métodos disponíveis, arte, logo e links legais', () => {
   expect(screen.queryByRole('button', { name: /Apple/i })).not.toBeInTheDocument()
   expect(screen.queryByLabelText('E-mail')).not.toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Política de Privacidade' })).toHaveAttribute('href', '/privacidade')
-  expect(screen.getByRole('link', { name: 'Termos de Uso' })).toHaveAttribute('href', '/termos')
+  expect(screen.getByRole('link', { name: 'Termos de Serviço' })).toHaveAttribute('href', '/termos')
 })
 
 it('abre e fecha o fluxo de e-mail com cadastro e recuperação existentes', async () => {
@@ -111,4 +111,57 @@ it('não marca a recuperação de senha como entrada e esconde Google no app nat
   await user.click(screen.getByRole('button', { name: 'Enviar instruções' }))
   expect(await screen.findByRole('status')).toHaveTextContent('instruções de recuperação')
   expect(localStorage.getItem('clube-livro-last-login-method')).toBeNull()
+})
+
+function ReturnFromDeletion() {
+  const navigate = useNavigate()
+  return <><AuthScreen /><button onClick={() => navigate('/account', {replace:true, state:{accountDeleted:true}})}>Retorno da exclusão</button></>
+}
+it('preserva a confirmação mesmo se o login abriu antes da resposta da exclusão', async () => {
+  render(<MemoryRouter initialEntries={['/account']}><ReturnFromDeletion /></MemoryRouter>)
+  expect(screen.queryByText(/Sua conta foi excluída/)).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', {name:'Retorno da exclusão'}))
+  expect(await screen.findByRole('status')).toHaveTextContent('Sua conta foi excluída')
+})
+it('não revela a existência do e-mail na recuperação', async () => {
+  calls.reset.mockRejectedValue({code:'auth/user-not-found'})
+  const user = userEvent.setup(); open()
+  await user.click(screen.getByRole('button', {name:'Continuar com e-mail'}))
+  await user.click(screen.getByRole('button', {name:'Esqueci minha senha'}))
+  await user.type(screen.getByLabelText('E-mail'), 'reader@example.test')
+  await user.click(screen.getByRole('button', {name:'Enviar instruções'}))
+  expect(await screen.findByRole('status')).toHaveTextContent('Se houver uma conta')
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+it('mantém o cadastro ao consultar documentos no nativo', async () => {
+  vi.stubEnv('VITE_APP_NATIVE', '1')
+  const user = userEvent.setup(); open()
+  await user.click(screen.getByRole('button', {name:'Continuar com e-mail'}))
+  await user.click(screen.getByRole('button', {name:'Criar uma conta'}))
+  await user.type(screen.getByLabelText('Seu nome'), 'Leitora de teste')
+  await user.click(screen.getAllByRole('button', {name:'Termos de Serviço'})[0])
+  expect(screen.getByRole('heading', {name:'Convivência e moderação'})).toBeInTheDocument()
+  await user.click(screen.getByRole('button', {name:'Fechar termos de serviço'}))
+  expect(screen.getByLabelText('Seu nome')).toHaveValue('Leitora de teste')
+})
+it('não exibe Google quando sua configuração está desabilitada', () => {
+  vi.stubEnv('VITE_GOOGLE_SIGNIN_ENABLED','false'); open()
+  expect(screen.queryByRole('button', {name:'Continuar com Google'})).not.toBeInTheDocument()
+})
+
+it('mantém o cadastro por e-mail e envia a confirmação após o aceite', async () => {
+  const account = {uid:'local-synthetic'}
+  calls.create.mockResolvedValue({user:account})
+  calls.profile.mockResolvedValue(undefined); calls.verify.mockResolvedValue(undefined)
+  const user = userEvent.setup(); open()
+  await user.click(screen.getByRole('button', {name:'Continuar com e-mail'}))
+  await user.click(screen.getByRole('button', {name:'Criar uma conta'}))
+  await user.type(screen.getByLabelText('Seu nome'), 'Leitora fictícia')
+  await user.type(screen.getByLabelText('E-mail'), 'signup@example.test')
+  await user.type(screen.getByLabelText('Senha'), 'SenhaLocalSintetica123!')
+  await user.click(screen.getByRole('checkbox'))
+  await user.click(screen.getByRole('button', {name:/^Criar conta$/}))
+  await waitFor(() => expect(calls.verify).toHaveBeenCalledWith(account))
+  expect(calls.profile).toHaveBeenCalledWith(account,{displayName:'Leitora fictícia'})
+  expect(localStorage.getItem('clube-livro-last-login-method')).toBe('email')
 })

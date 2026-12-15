@@ -73,7 +73,7 @@ export function NotificationPreferences() {
 
   return (
     <div className="notification-preferences">
-      <AppBar title="Notificações" subtitle="Configurações" back="/app/notifications" />
+      <AppBar title="Notificações" subtitle="Configurações" back="/app/ajustes" />
       <SheetBody>
         {!user?.emailVerified ? (
           <div className="soft-empty">
@@ -83,7 +83,7 @@ export function NotificationPreferences() {
           </div>
         ) : (
           <>
-            <PushCard />
+            {import.meta.env.VITE_APP_NATIVE !== '1' && <PushCard />}
 
             <section aria-labelledby="pref-app">
               <h2 className="settings-group__title" id="pref-app">Dentro do aplicativo</h2>

@@ -1,3 +1,4 @@
+import { ReportAction } from './ReportAction'
 import { useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { PostMedia } from '../../server/src/community-contracts'
@@ -23,6 +24,7 @@ export function MediaCarousel({
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     })
   }
+  const visible = Math.min(active, media.length - 1)
   const first = media[0]
   return (
     <div
@@ -46,11 +48,11 @@ export function MediaCarousel({
         onKeyDown={(event) => {
           if (event.key === 'ArrowRight') {
             event.preventDefault()
-            move(Math.min(media.length - 1, active + 1))
+            move(Math.min(media.length - 1, visible + 1))
           }
           if (event.key === 'ArrowLeft') {
             event.preventDefault()
-            move(Math.max(0, active - 1))
+            move(Math.max(0, visible - 1))
           }
         }}
       >
@@ -66,26 +68,27 @@ export function MediaCarousel({
           </div>
         ))}
       </div>
+      <ReportAction kind="media" id={media[visible].id} />
       {media.length > 1 && (
         <div className="media-carousel__controls">
           <button
             className="icon-button"
             type="button"
             aria-label="Foto anterior"
-            disabled={active === 0}
-            onClick={() => move(active - 1)}
+            disabled={visible === 0}
+            onClick={() => move(visible - 1)}
           >
             <ChevronLeft size={20} />
           </button>
           <span aria-live="polite">
-            {active + 1} / {media.length}
+            {visible + 1} / {media.length}
           </span>
           <button
             className="icon-button"
             type="button"
             aria-label="Próxima foto"
-            disabled={active === media.length - 1}
-            onClick={() => move(active + 1)}
+            disabled={visible === media.length - 1}
+            onClick={() => move(visible + 1)}
           >
             <ChevronRight size={20} />
           </button>

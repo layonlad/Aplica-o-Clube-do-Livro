@@ -1,3 +1,4 @@
+import { ReportAction } from './ReportAction'
 import { Sheet } from '../components/Sheet'
 import { ShareAction } from '../components/ShareAction'
 import { useEffect, useState, type FormEvent } from 'react'
@@ -758,6 +759,7 @@ function PhotoCard({
               <MoreHorizontal size={22} />
             </summary>
             <div className="social-menu">
+              <ReportAction kind="media" id={photo.id} />
               <Button variant="ghost" onClick={() => void openTags()}>
                 <UserRoundPlus size={18} />
                 Identificar participante
