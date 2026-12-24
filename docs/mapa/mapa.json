@@ -6,10 +6,10 @@
     "repositorio": "https://github.com/layonlad/Aplica-o-Clube-do-Livro"
   },
   "estado": {
-    "fase": "Versão 1.8 publicada em produção",
+    "fase": "Versão 1.10 publicada em produção",
     "tom": "ok",
-    "resumo": "Versão web 1.8 publicada nos dois sites Firebase pelo merge 13fd732 do PR 74. API e executor atualizados pelo mesmo digest, migrations 027–032 e grants restritos aplicados após backup. Exclusão de conta, moderação e leitor validados com dados sintéticos removidos.",
-    "proximoPasso": "Publicar a versão web 1.9 (logo oficial 7 páginas) somente no Hosting. Testar a versão web 1.8; novas mudanças começam em Staging local. Distribuição nativa depende de aparelhos físicos, assinatura, identidade final e formulários das lojas. Revisar retenção e atendimento.",
+    "resumo": "Versão web 1.10 publicada nos dois sites Firebase pelo merge bde062c (PRs 78 e 79), com a logo oficial de livro, 7 e xícara e o nome 7 páginas. Publicação somente do Hosting: API, executor, banco e agendamento permanecem na versão do merge 13fd732 (1.8).",
+    "proximoPasso": "Testar a versão web 1.10 em aparelhos reais, incluindo o ícone do app instalado; novas mudanças começam em Staging local. Distribuição nativa depende de aparelhos físicos, assinatura, identidade final e formulários das lojas. Revisar retenção e atendimento.",
     "pendencias": [
       "PR 74 publicado como versão web 1.8: exclusão de conta, denúncia de mídia, bloqueio, filtro textual e Termos 1.1 validados em produção. A candidata nativa continua aguardando aparelhos físicos, assinatura e preparação das lojas; PR 73 de login não foi incluído.",
       "Responsável e canal de privacidade informados e disponíveis no app. A política registra a revisão em andamento sobre transferência internacional. Validar a entrega e os prazos de atendimento, a retenção por categoria e o enquadramento de menores.",
@@ -42,7 +42,7 @@
       "id": "producao",
       "nome": "Produção",
       "url": "https://gen-lang-client-0194308411.web.app",
-      "versao": "Versão 1.8 · 13fd732 publicado em 14/12/2026 · build idêntico nos dois sites",
+      "versao": "Versão 1.10 · bde062c publicado em 24/12/2026 · mesmo commit nos dois sites",
       "atualizacao": "Manual, com autorização do dono; merge não publica produção",
       "tom": "ok"
     },
@@ -58,7 +58,7 @@
       "id": "staging",
       "nome": "Staging (localhost)",
       "url": "http://localhost:5174",
-      "versao": "1.8 aprovada e promovida · ensaio em localhost · sem infraestrutura de Staging na nuvem",
+      "versao": "1.10 registrada e promovida · ensaio em localhost · sem infraestrutura de Staging na nuvem",
       "atualizacao": "Iniciar com npm run staging e testar antes da promoção aprovada",
       "tom": "neutro"
     },
@@ -90,7 +90,7 @@
       "id": "compatibilidade",
       "nome": "Endereço anterior em compatibilidade",
       "url": "https://project-acb850f4-4bb8-45de-a84.web.app",
-      "versao": "Versão 1.8 · 13fd732 publicado em 14/12/2026 · build idêntico nos dois sites",
+      "versao": "Versão 1.10 · bde062c publicado em 24/12/2026 · mesmo commit nos dois sites",
       "atualizacao": "Manual junto ao site principal; sem API ou fila antiga ativa",
       "tom": "ok"
     }
@@ -713,6 +713,12 @@
     {
       "data": "2026-12-24",
       "autor": "Claude",
+      "titulo": "Produção 1.10 — logo oficial com livro, 7 e xícara",
+      "resumo": "Com autorização do dono, PRs 78 e 79 publicados pelo merge bde062c, somente no Firebase Hosting dos dois sites. Backend sem diferença desde 13fd732; Cloud Run, banco, migrations e agendamento não foram tocados. Staging local gravou o registro da candidata. Os 151 arquivos de cada site conferidos por hash; versão, título, ícones e tela de login verificados em claro e escuro, sem erros de console. Login com conta real e ícone instalado em aparelhos não foram testados."
+    },
+    {
+      "data": "2026-12-24",
+      "autor": "Claude",
       "titulo": "Ícone do app fiel à referência — candidata 1.10",
       "resumo": "Ícones web/PWA/iOS/Android e telas de abertura corrigidos para seguir a referência do dono (páginas claras, 7 vazado). Somente frontend; entra na mesma publicação 1.10."
     },
@@ -721,6 +727,12 @@
       "autor": "Claude",
       "titulo": "Nova logo oficial 7 páginas — candidata 1.10",
       "resumo": "A pedido do dono, a logo oficial passou a ser o livro aberto com o 7 e a xícara, em terracota: login, carregamento, ícones web/PWA/iOS/Android e telas de abertura. Somente frontend; publicação em produção ainda não feita."
+    },
+    {
+      "data": "2026-12-24",
+      "autor": "Claude",
+      "titulo": "Produção 1.9 — logo oficial 7 páginas",
+      "resumo": "Com autorização do dono, PR 76 mesclado em df58cc6 e publicado somente no Firebase Hosting dos dois sites. Backend sem diferença desde 13fd732; Cloud Run, banco, migrations e agendamento não foram tocados. Staging local gravou o registro da candidata; o teste manual foi dispensado. Os 150 arquivos de cada site conferidos por hash; versão, título, ícone e tela de login verificados em claro e escuro, sem erros de console. Login com conta real e ícone instalado em aparelhos não foram testados."
     },
     {
       "data": "2026-12-24",

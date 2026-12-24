@@ -2,7 +2,7 @@
 
 Produção migrada e verificada em **16/11/2026**, com autorização do dono, para o projeto Google/Firebase `gen-lang-client-0194308411`, nome de exibição **Projeto-clube-do-Livro**. O orçamento autorizado é de **R$ 70/mês**, com alertas; não é um corte automático de cobrança.
 
-Última atualização em **14/12/2026**. A versão **1.8**, merge `13fd732` do PR 74, está publicada nos dois sites. API e executor usam a mesma imagem pelo digest `sha256:d65d0c6ef9e5fb4121fc13c682087a16b9dd52dd351dedbdf6036fc47f27d850`. Backup anterior à publicação confirmado; migrations 027–032 e grants restritos aplicados.
+Última atualização em **24/12/2026**. A versão web **1.10**, merge `bde062c` (PRs 78 e 79), está publicada nos dois sites, somente no Hosting. API e executor permanecem no merge `13fd732` do PR 74 (1.8) e usam a mesma imagem pelo digest `sha256:d65d0c6ef9e5fb4121fc13c682087a16b9dd52dd351dedbdf6036fc47f27d850`. Backup anterior à publicação confirmado; migrations 027–032 e grants restritos aplicados.
 
 A publicação web não distribui o binário iOS. O PR 73 de redesenho do login permaneceu separado. Testes físicos, assinatura/identidade final, formulários das lojas e decisões jurídicas de retenção continuam pendentes.
 
@@ -19,7 +19,7 @@ O app conectado exige uma conta com e-mail confirmado. O acesso aos clubes depen
 
 | Recurso | Configuração |
 | --- | --- |
-| Frontend | Firebase Hosting nos dois endereços, versão 1.8, merge `13fd732`, PR 74 |
+| Frontend | Firebase Hosting nos dois endereços, versão 1.10, merge `bde062c`, PRs 78 e 79 |
 | Autenticação | Firebase Authentication, Google e e-mail/senha, UIDs e provedores preservados |
 | API | Cloud Run `clube-livro-api`, revisão `clube-livro-api-00014-64t`, 1 CPU/1 GiB, mínimo zero, máximo uma instância, concorrência 2 |
 | Banco | Cloud SQL `clube-livro-postgres`, PostgreSQL 17, `db-f1-micro`, HDD 10 GiB, zona única, região `us-central1` |
