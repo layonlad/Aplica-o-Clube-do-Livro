@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-ClWjbItL.js";var t=e();function n({href:e,children:n,...r}){return(0,t.jsx)(`a`,{...r,href:e,target:`_blank`,rel:`noopener noreferrer`,onClick:e=>{},children:n})}export{n as t};
