@@ -10,7 +10,7 @@ Desde 17/11/2026 o app segue as seis referências enviadas pelo dono (Início, B
 - um único acento coral para ação, seleção e progresso;
 - ícones finos (lucide).
 
-O nome oficial é **7 páginas** (desde 24/12/2026). A logo é a página dobrada que forma o 7, nas cores coral. Na interface use `src/brand/Logo.tsx`; os vetores ficam em `docs/marca/`. Ícones: coral→magenta em gradiente, folha `#ffc9b5` e 7 branco.
+O nome oficial é **7 páginas** (desde 24/12/2026). A logo é o livro aberto com o 7 e a xícara, em terracota `#c7745c`, creme `#fbe4ca` e marrom `#5e3428`. Na interface use `src/brand/Logo.tsx`; os vetores ficam em `docs/marca/`. Ícones: o símbolo sobre fundo terracota.
 
 A identidade anterior ("Estante Rosa & Palha", com estante, papel e adesivos) foi aposentada. Os nomes antigos de cor (`--rosa-*`, `--palha-*`, `--plum-*`, `--coral-*`, `--cream-*`…) continuam existindo como apelidos da paleta nova, para telas antigas não quebrarem.
 
