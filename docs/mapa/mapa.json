@@ -713,6 +713,12 @@
     {
       "data": "2026-12-24",
       "autor": "Claude",
+      "titulo": "Nova logo oficial 7 páginas — candidata 1.10",
+      "resumo": "A pedido do dono, a logo oficial passou a ser o livro aberto com o 7 e a xícara, em terracota: login, carregamento, ícones web/PWA/iOS/Android e telas de abertura. Somente frontend; publicação em produção ainda não feita."
+    },
+    {
+      "data": "2026-12-24",
+      "autor": "Claude",
       "titulo": "Logo oficial 7 páginas — candidata 1.9",
       "resumo": "A pedido do dono, a logo oficial (7 com página dobrada, cores coral) e o nome 7 páginas entraram no login, carregamento, ícones web/PWA/iOS/Android, telas de abertura, notificações e textos legais. Somente frontend e recursos visuais; publicação em produção ainda pendente."
     },
