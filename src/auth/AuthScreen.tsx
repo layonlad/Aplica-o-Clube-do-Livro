@@ -3,7 +3,7 @@ import { AccountDeletionSection } from '../account/AccountDeletionSection'
 import { LegalCheck } from '../legal/LegalAcceptanceScreen'
 import { LegalLinks } from '../legal/LegalPages'
 import { isStaging, version } from '../app/release'
-import shelf from '../coral/shelf.svg'
+import { Logo } from '../brand/Logo'
 import { useEffect, useState, type FormEvent } from 'react'
 import { createUserWithEmailAndPassword, GoogleAuthProvider, sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, updateProfile } from 'firebase/auth'
 import { Button } from '../components/ui'
@@ -59,7 +59,7 @@ export function AuthScreen() {
     finally { setBusy(false) }
   }
   return <main className="access-page access-page--split"><section className="access-card">
-    <img src={shelf} className="access-shelf" alt="" width="100" height="85" />
+    <div className="access-logo"><Logo /></div>
     {isStaging && <p className="access-release">Staging · Versão {version}</p>}
     <h1>{mode === 'signup' ? 'Comece sua história' : mode === 'reset' ? 'Recuperar senha' : 'Bom ter você aqui'}</h1>
     <p>{mode === 'reset' ? 'Informe o e-mail da sua conta para receber as instruções.' :

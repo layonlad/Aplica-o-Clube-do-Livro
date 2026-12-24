@@ -3,7 +3,7 @@
 /* ── Entrada ── */
 .access-page { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: var(--space-6) var(--gutter); background: transparent; }
 .access-page--split { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); align-items: stretch; }
-.access-page--split .access-shelf { width: 100px; height: auto; margin-bottom: 12px; }
+.access-page--split .access-logo { margin-bottom: 20px; }
 .access-page--split .access-release { margin: 0; color: var(--brand-ink); }
 .access-page--split .access-card h1 { font: 650 1.75rem/1.25 var(--font-reading); text-wrap: balance; }
 .access-page--split .access-card .access-form { margin-block: 20px 12px; }

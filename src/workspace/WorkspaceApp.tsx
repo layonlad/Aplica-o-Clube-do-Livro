@@ -13,7 +13,7 @@ function WorkspaceSession() {
   const session = useAuth()
   const { user, loading, status, signOut, retry } = session
   const { pathname, search, state } = useLocation()
-  if (loading) return <main className="access-page"><img src={import.meta.env.BASE_URL + 'icon.svg'} width="56" height="56" alt="Clube do Livro" /><p role="status">Verificando sua sessão…</p></main>
+  if (loading) return <main className="access-page"><img src={import.meta.env.BASE_URL + 'icon.svg'} width="56" height="56" alt="7 páginas" /><p role="status">Verificando sua sessão…</p></main>
   if (status === 'error') return <main className="access-page"><section className="access-card">
     <h1>Sessão temporariamente indisponível</h1>
     <p role="alert">{session.message}</p>

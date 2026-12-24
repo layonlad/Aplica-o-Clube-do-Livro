@@ -40,7 +40,7 @@ export function LegalLinks({ newTab = false }: { newTab?: boolean }) {
 
 function Privacy() {
   return <>
-    <p>Esta política explica como o Clube do Livro trata dados ao oferecer a biblioteca e os espaços de clubes e da comunidade.</p>
+    <p>Esta política explica como o 7 páginas trata dados ao oferecer a biblioteca e os espaços de clubes e da comunidade.</p>
     <h2>Responsável e contato</h2>
     <p>{controller ? <>O controlador é {controller}. Para falar sobre seus dados, use o Formulário LGPD.</> : 'Documento em revisão. A identificação formal do controlador e o canal de atendimento serão preenchidos antes da publicação.'}</p>
     <h2>Dados e finalidades</h2>
@@ -68,7 +68,7 @@ function Privacy() {
 
 function Terms() {
   return <>
-    <p>Os Termos disciplinam o uso do Clube do Livro, da conta, da biblioteca e dos recursos de participação. {controller && <>O serviço é oferecido por {controller}.</>}</p>
+    <p>Os Termos disciplinam o uso do 7 páginas, da conta, da biblioteca e dos recursos de participação. {controller && <>O serviço é oferecido por {controller}.</>}</p>
     <h2>Uso da conta</h2>
     <p>Use seus próprios dados, mantenha a conta protegida e avise se houver uso indevido. Convites, funções de administração e participação em espaços privados seguem as permissões de cada clube.</p>
     <h2>Conteúdo e direitos</h2>
@@ -89,8 +89,8 @@ function RightsForm() {
   function prepare(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!contact) return
-    const body = ['Solicitação para o Clube do Livro', topic, details.trim()].filter(Boolean).join('\n\n')
-    setPrepared('mailto:' + contact + '?subject=' + encodeURIComponent('Clube do Livro — ' + topic) + '&body=' + encodeURIComponent(body))
+    const body = ['Solicitação para o 7 páginas', topic, details.trim()].filter(Boolean).join('\n\n')
+    setPrepared('mailto:' + contact + '?subject=' + encodeURIComponent('7 páginas — ' + topic) + '&body=' + encodeURIComponent(body))
   }
   return <>
     <p>Prepare um pedido para o canal de privacidade, mesmo sem conta no app. Você envia a mensagem pelo seu aplicativo de e-mail.</p>
@@ -111,7 +111,7 @@ function RightsForm() {
 export function LegalPage({ page }: { page: 'privacy' | 'terms' | 'rights' }) {
   const title = page === 'privacy' ? 'Política de Privacidade' : page === 'terms' ? 'Termos de Serviço' : 'Formulário LGPD'
   return <main className="legal-page" aria-labelledby="legal-title">
-    <Link to="/account">Acessar o Clube do Livro</Link>
+    <Link to="/account">Acessar o 7 páginas</Link>
     <h1 id="legal-title">{title}</h1>
     {page !== 'rights' && <p>Versão {page === 'privacy' ? privacyVersion : termsVersion}{!controller && ' · Minuta para revisão'}</p>}
     {page === 'privacy' ? <Privacy /> : page === 'terms' ? <Terms /> : <RightsForm />}

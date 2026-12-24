@@ -148,7 +148,7 @@ export function PushCard() {
         {status === 'denied' && (
           <p>
             As notificações estão bloqueadas para este site.{' '}
-            {ios ? 'No iPhone, abra Ajustes › Notificações › Clubes de leitura e permita os avisos.'
+            {ios ? 'No iPhone, abra Ajustes › Notificações › 7 páginas e permita os avisos.'
               : /Android/i.test(navigator.userAgent) ? 'No Android, toque no cadeado ao lado do endereço › Permissões › Notificações › Permitir.'
                 : 'Clique no ícone ao lado do endereço do site, permita as notificações e volte a esta tela.'}
           </p>
