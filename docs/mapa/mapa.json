@@ -713,6 +713,12 @@
     {
       "data": "2026-12-24",
       "autor": "Claude",
+      "titulo": "Ícone do app fiel à referência — candidata 1.10",
+      "resumo": "Ícones web/PWA/iOS/Android e telas de abertura corrigidos para seguir a referência do dono (páginas claras, 7 vazado). Somente frontend; entra na mesma publicação 1.10."
+    },
+    {
+      "data": "2026-12-24",
+      "autor": "Claude",
       "titulo": "Nova logo oficial 7 páginas — candidata 1.10",
       "resumo": "A pedido do dono, a logo oficial passou a ser o livro aberto com o 7 e a xícara, em terracota: login, carregamento, ícones web/PWA/iOS/Android e telas de abertura. Somente frontend; publicação em produção ainda não feita."
     },
