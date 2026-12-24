@@ -10,9 +10,9 @@ self.addEventListener('push', event => {
     // O Safari exige um aviso visível para cada push, então lá ele sempre aparece.
     const safari = /Safari/.test(self.navigator.userAgent) && !/Chrome|Chromium|Edg|Firefox/.test(self.navigator.userAgent)
     if (!safari && clients.some(client => client.focused && client.visibilityState === 'visible')) return
-    await self.registration.showNotification('Clubes de leitura', {
+    await self.registration.showNotification('7 páginas', {
       body: 'Você tem uma nova atividade. Abra o aplicativo para ver.',
-      icon: '/icon.svg', badge: '/icon.svg', tag: id ? 'activity:' + id : 'activity',
+      icon: '/icon-192.png', badge: '/icon-192.png', tag: id ? 'activity:' + id : 'activity',
       data: { notificationId: id }, renotify: false,
     })
   })())

@@ -1,6 +1,6 @@
 {
-  "name": "Clubes de leitura",
-  "short_name": "Leituras",
+  "name": "7 páginas",
+  "short_name": "7 páginas",
   "description": "Encontros, leituras e conversas em um só lugar.",
   "lang": "pt-BR",
   "id": "./",
@@ -10,11 +10,9 @@
   "background_color": "#ffffff",
   "theme_color": "#f9694e",
   "icons": [
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

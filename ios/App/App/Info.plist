@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>pt-BR</string>
 	<key>CFBundleDisplayName</key>
-	<string>Clube do Livro</string>
+	<string>7 páginas</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Clube do Livro</string>
+	<string>7 páginas</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -69,8 +69,8 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>O Clube do Livro usa a câmera para você fotografar capas, fotos do perfil e momentos dos encontros.</string>
+	<string>O 7 páginas usa a câmera para você fotografar capas, fotos do perfil e momentos dos encontros.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>O Clube do Livro usa o microfone apenas quando você grava um vídeo para compartilhar no clube.</string>
+	<string>O 7 páginas usa o microfone apenas quando você grava um vídeo para compartilhar no clube.</string>
 </dict>
 </plist>

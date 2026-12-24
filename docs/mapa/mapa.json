@@ -9,7 +9,7 @@
     "fase": "Versão 1.8 publicada em produção",
     "tom": "ok",
     "resumo": "Versão web 1.8 publicada nos dois sites Firebase pelo merge 13fd732 do PR 74. API e executor atualizados pelo mesmo digest, migrations 027–032 e grants restritos aplicados após backup. Exclusão de conta, moderação e leitor validados com dados sintéticos removidos.",
-    "proximoPasso": "Testar a versão web 1.8; novas mudanças começam em Staging local. Distribuição nativa depende de aparelhos físicos, assinatura, identidade final e formulários das lojas. Revisar retenção e atendimento.",
+    "proximoPasso": "Publicar a versão web 1.9 (logo oficial 7 páginas) somente no Hosting. Testar a versão web 1.8; novas mudanças começam em Staging local. Distribuição nativa depende de aparelhos físicos, assinatura, identidade final e formulários das lojas. Revisar retenção e atendimento.",
     "pendencias": [
       "PR 74 publicado como versão web 1.8: exclusão de conta, denúncia de mídia, bloqueio, filtro textual e Termos 1.1 validados em produção. A candidata nativa continua aguardando aparelhos físicos, assinatura e preparação das lojas; PR 73 de login não foi incluído.",
       "Responsável e canal de privacidade informados e disponíveis no app. A política registra a revisão em andamento sobre transferência internacional. Validar a entrega e os prazos de atendimento, a retenção por categoria e o enquadramento de menores.",
@@ -710,6 +710,12 @@
     }
   ],
   "atualizacoes": [
+    {
+      "data": "2026-12-24",
+      "autor": "Claude",
+      "titulo": "Logo oficial 7 páginas — candidata 1.9",
+      "resumo": "A pedido do dono, a logo oficial (7 com página dobrada, cores coral) e o nome 7 páginas entraram no login, carregamento, ícones web/PWA/iOS/Android, telas de abertura, notificações e textos legais. Somente frontend e recursos visuais; publicação em produção ainda pendente."
+    },
     {
       "data": "2026-12-14",
       "autor": "Codex",
