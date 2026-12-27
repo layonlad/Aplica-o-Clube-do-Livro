@@ -1,0 +1,1 @@
+var e=`clube-livro-library-sort`;export{e as t};

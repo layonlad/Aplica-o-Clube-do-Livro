@@ -1,0 +1,1 @@
+function e(e,t,n=!0){let r=e.books.filter(({id:e})=>{let n=t[e];return!n||n.percent<100&&n.status!==`finished`&&n.status!==`abandoned`&&n.status!==`paused`}),i=r.filter(({id:e})=>{let n=t[e];return n?.status===`reading`||!n?.status&&(n?.percent??0)>0}),a=i.length||!n?i:r;return a.find(({id:t})=>t===e.currentBookId)??a[0]}export{e as t};
