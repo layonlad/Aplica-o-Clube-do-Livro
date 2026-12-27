@@ -9,7 +9,7 @@
     "fase": "Versão 1.8 publicada em produção",
     "tom": "ok",
     "resumo": "Versão web 1.8 publicada nos dois sites Firebase pelo merge 13fd732 do PR 74. API e executor atualizados pelo mesmo digest, migrations 027–032 e grants restritos aplicados após backup. Exclusão de conta, moderação e leitor validados com dados sintéticos removidos.",
-    "proximoPasso": "Publicar a versão web 1.9 (logo oficial 7 páginas) somente no Hosting. Testar a versão web 1.8; novas mudanças começam em Staging local. Distribuição nativa depende de aparelhos físicos, assinatura, identidade final e formulários das lojas. Revisar retenção e atendimento.",
+    "proximoPasso": "Testar em Staging local a candidata 1.11 (restaurar configurações originais) antes de publicar. Publicar a versão web 1.9 (logo oficial 7 páginas) somente no Hosting. Testar a versão web 1.8; novas mudanças começam em Staging local. Distribuição nativa depende de aparelhos físicos, assinatura, identidade final e formulários das lojas. Revisar retenção e atendimento.",
     "pendencias": [
       "PR 74 publicado como versão web 1.8: exclusão de conta, denúncia de mídia, bloqueio, filtro textual e Termos 1.1 validados em produção. A candidata nativa continua aguardando aparelhos físicos, assinatura e preparação das lojas; PR 73 de login não foi incluído.",
       "Responsável e canal de privacidade informados e disponíveis no app. A política registra a revisão em andamento sobre transferência internacional. Validar a entrega e os prazos de atendimento, a retenção por categoria e o enquadramento de menores.",
@@ -710,6 +710,12 @@
     }
   ],
   "atualizacoes": [
+    {
+      "data": "2026-12-27",
+      "autor": "Claude",
+      "titulo": "Restaurar configurações originais — candidata 1.11",
+      "resumo": "A pedido do dono, Configurações ganhou a opção de voltar aparência, leitor/biblioteca e notificações ao padrão, com confirmação e escolha por grupo. Conta, privacidade, livros, coleções, progresso e anotações não mudam. Somente frontend, com as rotas que já existem. Ensaio local com API, PostgreSQL e emuladores aprovado; publicação em produção ainda não feita."
+    },
     {
       "data": "2026-12-24",
       "autor": "Claude",

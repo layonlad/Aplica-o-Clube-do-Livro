@@ -660,6 +660,10 @@ input[type='range'] { accent-color: var(--accent); }
 .appearance-group { box-shadow: var(--shadow-card); }
 .appearance-group .appearance-note { margin: 10px 0 0; color: var(--text-muted); }
 .settings-hub { display: grid; gap: 20px; }
+.restore-defaults, .restore-defaults__sheet { display: grid; gap: 14px; }
+.restore-defaults__sheet p { margin: 0; }
+.restore-defaults__note { color: var(--text-muted); font-size: var(--text-small); }
+.restore-defaults__actions { display: grid; gap: 8px; }
 .settings-hub__release {
   display: flex;
   flex-wrap: wrap;
