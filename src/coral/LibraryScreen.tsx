@@ -5,6 +5,7 @@ import { useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react
 import { Link, useNavigate } from 'react-router-dom'
 import { BookOpen, BookPlus, ChevronDown, Ellipsis, FolderPen, Gift, Heart, Layers, Library, Plus, Search, SlidersHorizontal, Star, Trash2, Upload, X } from 'lucide-react'
 import { preferencesSchema, type WorkspaceState } from '../../server/src/workspace-model'
+import { LIBRARY_SORT_KEY } from './library-sort'
 import { Sheet } from '../components/Sheet'
 import { Button } from '../components/ui'
 import { useTheme } from '../app/ThemeProvider'
@@ -25,8 +26,7 @@ const sorts: { id: Sort; label: string }[] = [
   { id: 'progress', label: 'Progresso' },
   { id: 'finished', label: 'Data de conclusão' },
 ]
-const SORT_KEY = 'clube-livro-library-sort'
-const readSort = (): Sort => { try { return (localStorage.getItem(SORT_KEY) as Sort) || 'recent' } catch { return 'recent' } }
+const readSort = (): Sort => { try { return (localStorage.getItem(LIBRARY_SORT_KEY) as Sort) || 'recent' } catch { return 'recent' } }
 
 export function LibraryScreen() {
   const { snapshot, act, busy, scope } = useWorkspace()
@@ -78,7 +78,7 @@ export function LibraryScreen() {
 
   function changeSort(value: Sort) {
     setSort(value)
-    try { localStorage.setItem(SORT_KEY, value) } catch { /* sem armazenamento */ }
+    try { localStorage.setItem(LIBRARY_SORT_KEY, value) } catch { /* sem armazenamento */ }
   }
   const tabLabel = { reading: 'Lendo', want: 'Quero ler', finished: 'Concluídos' }
 

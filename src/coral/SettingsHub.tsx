@@ -5,6 +5,7 @@ import { Bell, BookOpen, CalendarDays, ChevronRight, Download, History, KeyRound
 import { useAuth } from '../auth/AuthProvider'
 import { useWorkspace } from '../workspace/WorkspaceProvider'
 import { ReleaseFooter } from '../app/ReleaseFooter'
+import { RestoreDefaults } from './RestoreDefaults'
 
 type Row = { to: string; label: string; hint?: string; icon: LucideIcon }
 
@@ -65,6 +66,7 @@ export function SettingsHub() {
           </div>
         </section>
       ))}
+      <RestoreDefaults />
       {user && (
         <div className="settings-group">
           <button type="button" className="settings-row settings-row--danger" onClick={() => void signOut().then(() => navigate('/account', { replace: true })).catch(() => setError('Não foi possível sair agora. Tente novamente.'))}>

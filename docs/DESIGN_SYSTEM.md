@@ -124,4 +124,6 @@ Configurações → Aparência e personalização:
 
 A prévia é imediata. "Aplicar" salva na conta (`/me/appearance`, campo novo `textColor`). "Restaurar aparência original" volta ao padrão na hora.
 
+Configurações → **Restaurar configurações originais** abre uma folha de confirmação com três interruptores: Aparência, Leitor e biblioteca, Notificações. Restaura só preferências, usando as rotas existentes. O leitor volta ao padrão no espaço pessoal e em cada clube; o chat de cada clube volta para "Só menções e respostas". Conta, perfil, privacidade, livros, coleções, progresso e anotações não mudam. Se uma parte falhar, só ela continua marcada para nova tentativa.
+
 Toda cor escolhida passa por `ensureContrast`, para manter o texto em AA sobre o fundo e as superfícies. Preferências salvas com o par de fontes da identidade anterior (Fraunces + Plus Jakarta) passam a usar DM Sans.
